@@ -564,8 +564,6 @@ func (wa *WebApp) parseFS(ctx context.Context, db *sql.DB, name filename) (*temp
 		files = wa.artifact(readonly, files...)
 	case artifactsTmpl:
 		files = append(files, GlobTo("artifactsedit.tmpl"))
-	case categoriesTmpl:
-		files = append(files, GlobTo("categoriesmore.tmpl"))
 	case configsTmpl:
 		files = append(files, GlobTo("dbindexes.tmpl"), GlobTo("dbassets.tmpl"))
 	case releaseryearTmpl:
