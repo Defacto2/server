@@ -210,10 +210,10 @@ var art = Sites{
 		"aSCII aRENA", "https://www.asciiarena.se/",
 		"aSCII aRENA is a website dedicated to the art scene and the artists who create it.",
 	},
-	Site{
-		"Blocktronics", "http://blocktronics.org/",
-		"We're an international network of digital textmode artists that releases ANSi artpacks periodically.",
-	},
+	// Site{ // Nov 2026, now redirects to 16colo.rs
+	// 	"Blocktronics", "http://blocktronics.org/",
+	// 	"We're an international network of digital textmode artists that releases ANSi artpacks periodically.",
+	// },
 	Site{
 		"Art Scene", "http://artscene.textfiles.com/",
 		"The textfiles.com computer art collection.",
@@ -235,10 +235,10 @@ var bbses = Sites{
 		"BBS Documentary", "http://www.bbsdocumentary.com/",
 		"Jason Scott's documentary about the history of the BBS.",
 	},
-	Site{
-		"The BBS Archives", "https://archives.thebbs.org/",
-		"The BBS Archives is a collection of BBS files from the 80's and 90's.",
-	},
+	// Site{ // Nov 2026, seems down for good
+	// 	"The BBS Archives", "https://archives.thebbs.org/",
+	// 	"The BBS Archives is a collection of BBS files from the 80's and 90's.",
+	// },
 	Site{
 		"The BBS Software Directory", "http://www.bbsdocumentary.com/software/",
 		"A canonical list of BBS software packages for all platforms.",
@@ -247,6 +247,10 @@ var bbses = Sites{
 		"PLATO History", "http://www.platohistory.org/",
 		"A decade before the first BBS, the far more advanced PLATO IV network " +
 			"of interactive touch terminals existed and birthed today's online culture.",
+	},
+	Site{
+		"The TEXTFILES.COM Historical BBS List", "http://bbslist.textfiles.com/usbbs.html",
+		"A collection of over 100,000 North American BBSes!",
 	},
 }
 
@@ -300,7 +304,9 @@ var demos = Sites{
 		"Amiga cracktros in your browser.",
 	},
 	Site{
-		"GDI Mayhem", "https://gdimayhem.com/",
+		"GDI Mayhem",
+		"https://gdimayhem.temari.fr/",
+		//"https://gdimayhem.com/", // Nov 2026 expired
 		"Curated GDI/OpenGL/D3D effects from the PC cracking scene.",
 	},
 	Site{
@@ -351,8 +357,9 @@ var pir8 = Sites{
 // podcasts is a collection of podcasts.
 var podcasts = Sites{
 	Site{
-		"Modem Mischief Podcast <sup>2021 - ongoing</sup>",
-		"https://modemmischief.com/",
+		"Modem Mischief Podcast <sup>2021 - 2024</sup>",
+		//"https://modemmischief.com/", // Nov 2026 domain expired
+		"https://podcasts.apple.com/au/podcast/modem-mischief/id1585249019",
 		"Modem Mischief is a true cybercrime podcast.",
 	},
 	Site{
@@ -377,7 +384,10 @@ var podcasts = Sites{
 	},
 }
 
-// videos is a collection of videos and films.
+// Videos is a collection of videos and films.
+//
+// Because random YouTube channels are unreliable for preserving these old documentaries,
+// it's better to link to the YouTube search results instead of linking videos.
 var videos = Sites{
 	Site{
 		"Steal This Film <sup>2006</sup>", "https://stealthisfilm.com/",
@@ -398,11 +408,13 @@ var videos = Sites{
 		"A promotional movie for the book No Copy about copyright, warez and media.",
 	},
 	Site{
-		"TPB AFK - The Pirate Bay Away From Keyboard <sup>2013</sup>", "https://www.youtube.com/watch?v=eTOKXCEwo_8",
+		"TPB AFK - The Pirate Bay Away From Keyboard <sup>2013</sup>",
+		"https://www.youtube.com/results?search_query=TPB+AFK",
 		"TPB AFK is a documentary about the founders of the Pirate Bay, subtitled in English.",
 	},
 	Site{
-		"The Scene <sup>2004</sup>", "https://www.youtube.com/watch?v=1ZKBCA6PQ_g",
+		"The Scene <sup>2004</sup>",
+		"https://www.youtube.com/results?search_query=Welcome+to+the+Scene+is+a+20+part+web+series",
 		"Welcome to the Scene is a 20 part web series about people in the online movie piracy scene.",
 	},
 	Site{

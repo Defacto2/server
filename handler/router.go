@@ -645,6 +645,9 @@ func nginx(e *echo.Echo) *echo.Echo {
 	}
 
 	nginx := e.Group("")
+	nginx.GET("/welcome", func(c *echo.Context) error {
+		return c.Redirect(code, "/")
+	})
 	nginx.GET("/file/detail/:id", func(c *echo.Context) error {
 		return c.Redirect(code, "/f/"+c.Param("id"))
 	})
