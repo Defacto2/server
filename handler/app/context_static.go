@@ -261,9 +261,9 @@ func Policy(sl *slog.Logger, c *echo.Context) error {
 	return renderStatic(sl, c, staticPage{
 		template:    policy,
 		errContext:  "policy context",
-		title:       "Privacy and copyright",
-		h1:          "Privacy and © copyright",
-		logo:        "Privacy & copyright",
+		title:       "Copyright and privacy",
+		h1:          "© Copyright and privacy",
+		logo:        "Copyright & privacy",
 		lead:        "How we handle visitor privacy and how Defacto2 content may be reused.",
 		description: "Defacto2 privacy policy and Creative Commons copyright licensing.",
 	})
