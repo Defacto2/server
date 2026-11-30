@@ -8,474 +8,21 @@
 {{- define "content" }}
 {{- $cardClass := " h-100" }}
 <div class="container-xxl">
-{{- if .stats }}
-{{- $summary := index . "statSummary" }}
-<div id="stats" class="mb-5">
-    <div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
-        <div class="col">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="index-eyebrow mb-1">Total artifacts</div>
-                    <div class="fs-3 fw-semibold font-monospace">{{ $summary.CountFmt }}</div>
-                    <div class="small text-body-secondary">Public files in the archive</div>
-                </div>
-            </div>
-        </div>
-        <div class="col">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="index-eyebrow mb-1">Archive size</div>
-                    <div class="fs-3 fw-semibold font-monospace">{{ $summary.BytesFmt }}</div>
-                    <div class="small text-body-secondary">Combined download footprint</div>
-                </div>
-            </div>
-        </div>
-        <div class="col">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="index-eyebrow mb-1">Publishing span</div>
-                    <div class="fs-3 fw-semibold font-monospace">{{ $summary.MinYear }} &ndash; {{ $summary.MaxYear }}</div>
-                    <div class="small text-body-secondary">{{ if gt $summary.SpanYears 0 }}{{ $summary.SpanYears }} years of releases{{ else }}Date range{{ end }}</div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{- with index . "statYearly" }}
-    <div class="card mb-4" id="yearly-chart-card" data-yearly="{{ . }}">
-        <div class="card-header bg-body-tertiary d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2">
-            <div class="d-flex flex-wrap align-items-baseline gap-2">
-                <span class="small fw-semibold">Releases by year (1980&ndash;2010)</span>
-                <span class="small font-monospace text-body-secondary" id="yearly-chart-summary"></span>
-            </div>
-            <div class="btn-group btn-group-sm" role="group" aria-label="Yearly chart view">
-                <button type="button" class="btn btn-primary" data-chart-mode="total" aria-pressed="true">All releases</button>
-                <button type="button" class="btn btn-outline-secondary" data-chart-mode="platform" aria-pressed="false">By platform</button>
-                <button type="button" class="btn btn-outline-secondary" data-chart-mode="bytes" aria-pressed="false">Archive size</button>
-            </div>
-        </div>
-        <div class="card-body px-3 py-3 position-relative">
-            <div id="yearly-chart-legend" class="d-none flex-wrap align-items-center gap-3 small text-body-secondary mb-2">
-                <span class="d-inline-flex align-items-center gap-1"><span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background: #0d6efd;"></span>MS-DOS</span>
-                <span class="d-inline-flex align-items-center gap-1"><span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background: #198754;"></span>ANSI &amp; Text</span>
-                <span class="d-inline-flex align-items-center gap-1"><span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background: #d97706;"></span>Windows</span>
-            </div>
-            <div class="position-relative" id="yearly-chart-wrap">
-                <svg id="yearly-chart-svg" viewBox="0 0 880 250" class="w-100 d-block" style="height: auto; overflow: visible;" role="img" aria-label="Line graph of scene releases per year from 1980 to 2010"></svg>
-                <div id="yearly-chart-tip" class="position-absolute bg-body border rounded shadow-sm px-2 py-1 small d-none pe-none" style="z-index: 5; min-width: 9.5rem;"></div>
-            </div>
-        </div>
-    </div>
-    {{- end }}
-
-    <div class="card">
-        <div class="card-header bg-body-tertiary d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2">
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <span class="small fw-semibold text-body-secondary me-1">Sort by:</span>
-                <div class="btn-group btn-group-sm" role="group" aria-label="Sort category statistics">
-                    <button type="button" class="btn btn-primary" data-stat-sort="count" data-stat-dir="desc">Most files</button>
-                    <button type="button" class="btn btn-outline-secondary" data-stat-sort="bytes" data-stat-dir="desc">Largest size</button>
-                    <button type="button" class="btn btn-outline-secondary" data-stat-sort="year" data-stat-dir="asc">Oldest first</button>
-                    <button type="button" class="btn btn-outline-secondary" data-stat-sort="name" data-stat-dir="asc">A-Z</button>
-                </div>
-            </div>
-            <a href="/file" class="btn btn-sm btn-outline-primary">Browse artifact categories</a>
-        </div>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="category-stats-table">
-                <thead>
-                    <tr class="small text-uppercase text-body-secondary">
-                        <th scope="col" class="ps-3">Category</th>
-                        <th scope="col" class="text-end" style="min-width: 11rem;">Files</th>
-                        <th scope="col" class="text-end" style="min-width: 11rem;">Size</th>
-                        <th scope="col" class="text-end pe-3 text-nowrap">Years</th>
-                    </tr>
-                </thead>
-                <tbody class="small">
-                    {{- range .statRows }}
-                    <tr data-name="{{ .Name }}" data-count="{{ .Count }}" data-bytes="{{ .Bytes }}" data-minyear="{{ .MinYear }}" data-maxyear="{{ .MaxYear }}">
-                        <td class="ps-3 fw-medium">
-                            {{- if .URI }}
-                            <a href="/files/{{ .URI }}" class="text-decoration-none">{{ .Name }}</a>
-                            {{- else }}
-                            {{ .Name }}
-                            {{- end }}
-                        </td>
-                        <td class="text-end">
-                            <div class="font-monospace">{{ .CountFmt }}</div>
-                            <div class="progress mt-1" style="height: 4px;" aria-hidden="true">
-                                <div class="progress-bar" style="width: {{ .CountPct }}%"></div>
-                            </div>
-                        </td>
-                        <td class="text-end">
-                            <div class="font-monospace">{{ .BytesFmt }}</div>
-                            <div class="progress mt-1" style="height: 4px;" aria-hidden="true">
-                                <div class="progress-bar bg-secondary" style="width: {{ .BytesPct }}%"></div>
-                            </div>
-                        </td>
-                        <td class="text-end pe-3 font-monospace text-nowrap text-body-secondary">
-                            {{- if and (gt .MinYear 0) (gt .MaxYear 0) }}
-                            {{ .MinYear }} &ndash; {{ .MaxYear }}
-                            {{- else }}
-                            &ndash;
-                            {{- end }}
-                        </td>
-                    </tr>
-                    {{- end }}
-                </tbody>
-            </table>
-        </div>
-        <div class="card-footer bg-body-tertiary small text-body-secondary px-3 py-2">
-            Some categories overlap, so individual rows can sum to more than expected.
-        </div>
-    </div>
-</div>
-
-<script>
-(() => {
-  const table = document.getElementById('category-stats-table');
-  if (!table) return;
-  const tbody = table.querySelector('tbody');
-  const buttons = Array.from(document.querySelectorAll('[data-stat-sort]'));
-
-  function sortRows(key, dir) {
-    const rows = Array.from(tbody.querySelectorAll('tr'));
-    const mult = dir === 'desc' ? -1 : 1;
-    rows.sort((a, b) => {
-      if (key === 'name') {
-        return a.dataset.name.localeCompare(b.dataset.name) * mult;
-      }
-      if (key === 'year') {
-        const ay = Number(a.dataset.minyear) || 9999;
-        const by = Number(b.dataset.minyear) || 9999;
-        if (ay !== by) return (ay - by) * mult;
-        return (Number(a.dataset.maxyear) - Number(b.dataset.maxyear)) * mult;
-      }
-      const av = Number(a.dataset[key]) || 0;
-      const bv = Number(b.dataset[key]) || 0;
-      if (av !== bv) return (av - bv) * mult;
-      return a.dataset.name.localeCompare(b.dataset.name);
-    });
-    rows.forEach((row) => tbody.appendChild(row));
-  }
-
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      buttons.forEach((b) => {
-        b.classList.remove('btn-primary');
-        b.classList.add('btn-outline-secondary');
-      });
-      btn.classList.remove('btn-outline-secondary');
-      btn.classList.add('btn-primary');
-      sortRows(btn.dataset.statSort, btn.dataset.statDir);
-    });
-  });
-})();
-
-(() => {
-  const card = document.getElementById('yearly-chart-card');
-  const svg = document.getElementById('yearly-chart-svg');
-  const tip = document.getElementById('yearly-chart-tip');
-  const legend = document.getElementById('yearly-chart-legend');
-  const summaryEl = document.getElementById('yearly-chart-summary');
-  if (!card || !svg || !tip) return;
-
-  let data = [];
-  try {
-    data = JSON.parse(card.dataset.yearly || '[]');
-  } catch {
-    return;
-  }
-  if (!Array.isArray(data) || data.length < 2) return;
-
-  const NS = 'http://www.w3.org/2000/svg';
-  const W = 880, H = 250;
-  const pad = { top: 16, right: 18, bottom: 30, left: 60 };
-  const plotW = W - pad.left - pad.right;
-  const plotH = H - pad.top - pad.bottom;
-
-  const modeBtns = Array.from(card.querySelectorAll('[data-chart-mode]'));
-  let mode = 'total';
-
-  function el(tag, attrs = {}, text = '') {
-    const node = document.createElementNS(NS, tag);
-    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-    if (text !== '') node.textContent = text;
-    return node;
-  }
-
-  function fmtBytes(b) {
-    if (b <= 0) return '0 B';
-    const units = ['B', 'kB', 'MB', 'GB', 'TB'];
-    const i = Math.min(units.length - 1, Math.floor(Math.log(b) / Math.log(1024)));
-    const val = b / Math.pow(1024, i);
-    return `${val >= 100 || i === 0 ? Math.round(val) : val.toFixed(1)} ${units[i]}`;
-  }
-
-  function fmtCount(n) {
-    return n.toLocaleString();
-  }
-
-  function niceMax(val) {
-    if (val <= 0) return 4;
-    const pow = Math.pow(10, Math.floor(Math.log10(val)));
-    const norm = val / pow;
-    const step = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
-    return step * pow;
-  }
-
-  function getSeries(m) {
-    if (m === 'platform') {
-      return [
-        { key: 'dos', label: 'MS-DOS', color: '#0d6efd' },
-        { key: 'text', label: 'ANSI & Text', color: '#198754' },
-        { key: 'windows', label: 'Windows', color: '#d97706' },
-      ];
-    }
-    if (m === 'bytes') {
-      return [{ key: 'bytes', label: 'Archive size', color: '#6c757d', fill: true }];
-    }
-    return [{ key: 'total', label: 'Releases', color: '#0d6efd', fill: true }];
-  }
-
-  function xFor(i) {
-    return pad.left + (i / (data.length - 1)) * plotW;
-  }
-
-  function render() {
-    svg.replaceChildren();
-    const series = getSeries(mode);
-    const isBytes = mode === 'bytes';
-
-    if (legend) {
-      legend.classList.toggle('d-none', mode !== 'platform');
-      legend.classList.toggle('d-flex', mode === 'platform');
-    }
-
-    let rawMax = 0;
-    let peakPt = data[0];
-    let peakVal = -1;
-    for (const pt of data) {
-      for (const s of series) {
-        if (pt[s.key] > rawMax) rawMax = pt[s.key];
-      }
-      const v = isBytes ? pt.bytes : pt.total;
-      if (v > peakVal) {
-        peakVal = v;
-        peakPt = pt;
-      }
-    }
-    const maxY = isBytes ? Math.max(1024, niceMax(rawMax)) : niceMax(rawMax);
-    const yFor = (v) => pad.top + plotH - (v / maxY) * plotH;
-
-    if (summaryEl && peakPt) {
-      summaryEl.textContent = isBytes
-        ? `Peak: ${peakPt.year} (${fmtBytes(peakPt.bytes)})`
-        : `Peak: ${peakPt.year} (${fmtCount(peakPt.total)} files)`;
-    }
-
-    const defs = el('defs');
-    for (const s of series) {
-      if (!s.fill) continue;
-      const grad = el('linearGradient', { id: `grad-${s.key}`, x1: '0', y1: '0', x2: '0', y2: '1' });
-      grad.appendChild(el('stop', { offset: '0%', 'stop-color': s.color, 'stop-opacity': '0.22' }));
-      grad.appendChild(el('stop', { offset: '100%', 'stop-color': s.color, 'stop-opacity': '0.02' }));
-      defs.appendChild(grad);
-    }
-    svg.appendChild(defs);
-
-    // Horizontal gridlines & Y labels
-    const ticks = 4;
-    for (let t = 0; t <= ticks; t++) {
-      const val = (maxY / ticks) * t;
-      const y = yFor(val);
-      svg.appendChild(el('line', {
-        x1: pad.left, y1: y, x2: W - pad.right, y2: y,
-        stroke: 'var(--bs-border-color, #dee2e6)',
-        'stroke-dasharray': t === 0 ? '' : '3 3',
-        'stroke-width': 1,
-      }));
-      const lbl = isBytes ? fmtBytes(val) : (val >= 1000 ? `${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 1)}k` : String(Math.round(val)));
-      svg.appendChild(el('text', {
-        x: pad.left - 8, y: y + 4,
-        'text-anchor': 'end',
-        fill: 'var(--bs-secondary-color, #6c757d)',
-        'font-size': 11,
-        'font-family': 'var(--bs-font-monospace, monospace)',
-      }, lbl));
-    }
-
-    // X-axis 5-year labels
-    for (let i = 0; i < data.length; i++) {
-      const yr = data[i].year;
-      if (yr % 5 !== 0 && i !== 0 && i !== data.length - 1) continue;
-      const x = xFor(i);
-      svg.appendChild(el('line', {
-        x1: x, y1: pad.top + plotH, x2: x, y2: pad.top + plotH + 4,
-        stroke: 'var(--bs-border-color, #dee2e6)', 'stroke-width': 1,
-      }));
-      svg.appendChild(el('text', {
-        x, y: H - 8,
-        'text-anchor': 'middle',
-        fill: 'var(--bs-secondary-color, #6c757d)',
-        'font-size': 11,
-        'font-family': 'var(--bs-font-monospace, monospace)',
-      }, String(yr)));
-    }
-
-    // Area fills & lines
-    for (const s of series) {
-      const pts = data.map((pt, i) => `${xFor(i).toFixed(1)},${yFor(pt[s.key]).toFixed(1)}`);
-      if (s.fill) {
-        const areaD = `M ${xFor(0).toFixed(1)},${(pad.top + plotH).toFixed(1)} L ${pts.join(' L ')} L ${xFor(data.length - 1).toFixed(1)},${(pad.top + plotH).toFixed(1)} Z`;
-        svg.appendChild(el('path', { d: areaD, fill: `url(#grad-${s.key})` }));
-      }
-      svg.appendChild(el('path', {
-        d: `M ${pts.join(' L ')}`,
-        fill: 'none',
-        stroke: s.color,
-        'stroke-width': 2.25,
-        'stroke-linejoin': 'round',
-        'stroke-linecap': 'round',
-      }));
-    }
-
-    // Hover crosshair & dots
-    const hoverGroup = el('g', { style: 'display:none;' });
-    const vline = el('line', {
-      y1: pad.top, y2: pad.top + plotH,
-      stroke: 'var(--bs-secondary-color, #6c757d)',
-      'stroke-dasharray': '3 3',
-      'stroke-width': 1,
-    });
-    hoverGroup.appendChild(vline);
-    const dots = series.map((s) => {
-      const c = el('circle', { r: 4, fill: s.color, stroke: 'var(--bs-body-bg, #fff)', 'stroke-width': 2 });
-      hoverGroup.appendChild(c);
-      return c;
-    });
-    svg.appendChild(hoverGroup);
-
-    const hit = el('rect', {
-      x: pad.left, y: pad.top, width: plotW, height: plotH,
-      fill: 'transparent', style: 'cursor:crosshair;',
-    });
-    svg.appendChild(hit);
-
-    function showAt(clientX) {
-      const rect = svg.getBoundingClientRect();
-      const svgX = ((clientX - rect.left) / rect.width) * W;
-      const ratio = Math.max(0, Math.min(1, (svgX - pad.left) / plotW));
-      const idx = Math.round(ratio * (data.length - 1));
-      const pt = data[idx];
-      const cx = xFor(idx);
-
-      hoverGroup.style.display = '';
-      vline.setAttribute('x1', cx);
-      vline.setAttribute('x2', cx);
-      series.forEach((s, si) => {
-        dots[si].setAttribute('cx', cx);
-        dots[si].setAttribute('cy', yFor(pt[s.key]));
-      });
-
-      tip.replaceChildren();
-      const head = document.createElement('div');
-      head.className = 'fw-semibold font-monospace border-bottom pb-1 mb-1';
-      head.textContent = String(pt.year);
-      tip.appendChild(head);
-
-      if (mode === 'platform') {
-        for (const s of series) {
-          const row = document.createElement('div');
-          row.className = 'd-flex justify-content-between gap-3';
-          const lbl = document.createElement('span');
-          lbl.style.color = s.color;
-          lbl.textContent = s.label;
-          const val = document.createElement('span');
-          val.className = 'font-monospace';
-          val.textContent = fmtCount(pt[s.key]);
-          row.append(lbl, val);
-          tip.appendChild(row);
-        }
-        const tot = document.createElement('div');
-        tot.className = 'd-flex justify-content-between gap-3 border-top mt-1 pt-1 text-body-secondary';
-        const tLbl = document.createElement('span');
-        tLbl.textContent = 'Total';
-        const tVal = document.createElement('span');
-        tVal.className = 'font-monospace';
-        tVal.textContent = fmtCount(pt.total);
-        tot.append(tLbl, tVal);
-        tip.appendChild(tot);
-      } else {
-        const row1 = document.createElement('div');
-        row1.className = 'd-flex justify-content-between gap-3';
-        const l1 = document.createElement('span');
-        l1.className = 'text-body-secondary';
-        l1.textContent = 'Files';
-        const v1 = document.createElement('span');
-        v1.className = 'font-monospace';
-        v1.textContent = fmtCount(pt.total);
-        row1.append(l1, v1);
-
-        const row2 = document.createElement('div');
-        row2.className = 'd-flex justify-content-between gap-3';
-        const l2 = document.createElement('span');
-        l2.className = 'text-body-secondary';
-        l2.textContent = 'Size';
-        const v2 = document.createElement('span');
-        v2.className = 'font-monospace';
-        v2.textContent = fmtBytes(pt.bytes);
-        row2.append(l2, v2);
-        tip.append(row1, row2);
-      }
-
-      tip.classList.remove('d-none');
-      const pxX = (cx / W) * rect.width;
-      const flipLeft = idx > data.length * 0.65;
-      tip.style.left = flipLeft ? `${Math.max(8, pxX - tip.offsetWidth - 12)}px` : `${pxX + 12}px`;
-      tip.style.top = '12px';
-    }
-
-    hit.addEventListener('pointermove', (e) => showAt(e.clientX));
-    hit.addEventListener('pointerleave', () => {
-      hoverGroup.style.display = 'none';
-      tip.classList.add('d-none');
-    });
-  }
-
-  modeBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      mode = btn.dataset.chartMode;
-      modeBtns.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('btn-primary', active);
-        b.classList.toggle('btn-outline-secondary', !active);
-        b.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-      render();
-    });
-  });
-
-  render();
-})();
-</script>
-{{- else }}
-
 {{/*  Filter bar and compact quick links  */}}
 <div class="card mb-4">
     <div class="card-body p-3">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div class="d-flex flex-wrap align-items-center gap-2 small">
                 <span class="text-body-secondary fw-medium me-1">Popular:</span>
-                <a class="btn btn-sm btn-outline-secondary" rel="nofollow" href="/files/intro">Intros</a>
-                <a class="btn btn-sm btn-outline-secondary" rel="nofollow" href="/files/nfo">NFOs</a>
+                <a class="btn btn-sm btn-outline-secondary" rel="nofollow" href="/files/intro">Intro</a>
+                <a class="btn btn-sm btn-outline-secondary" rel="nofollow" href="/files/nfo">NFO</a>
                 <a class="btn btn-sm btn-outline-secondary" rel="nofollow" href="/files/ansi">ANSI art</a>
-                <a class="btn btn-sm btn-outline-secondary" rel="nofollow" href="/files/bbs">BBS ads</a>
-                <a class="btn btn-sm btn-outline-secondary" rel="nofollow" href="/files/magazine">Magazines</a>
+                <a class="btn btn-sm btn-outline-secondary" rel="nofollow" href="/files/bbs">BBS ad</a>
+                <a class="btn btn-sm btn-outline-secondary" rel="nofollow" href="/files/magazine">Magazine</a>
                 <a class="btn btn-sm btn-outline-secondary" rel="nofollow" href="/files/msdos">{{msdos}}</a>
                 <a class="btn btn-sm btn-outline-secondary" rel="nofollow" href="/files/windows">Windows</a>
                 <a class="btn btn-sm btn-outline-secondary" rel="nofollow" href="/files/text-amiga">Amiga text</a>
-                <a class="btn btn-sm btn-outline-secondary" rel="nofollow" href="/files/hack">Trainers</a>
+                <a class="btn btn-sm btn-outline-secondary" rel="nofollow" href="/files/hack">Trainer</a>
                 <a class="btn btn-sm btn-outline-secondary" rel="nofollow" href="/files/text">All text</a>
             </div>
             <div class="input-group input-group-sm ms-lg-auto" style="width: 15rem; max-width: 100%;">
@@ -488,9 +35,10 @@
         <details class="mt-3 pt-2 border-top">
             <summary class="small text-body-secondary fw-medium">Browse full A-Z index</summary>
             <div class="d-flex flex-wrap gap-2 mt-2 small">
+                {{- /* item values should be lowercase except for brands etc. just "ad", not "advert" */ -}}
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/pcboard-text">@X</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/text-amiga">Amiga text</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/announcement">Announcement</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/announcement">announcement</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/ansi">ANSI</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/animation">ANSImation</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/ansi-bbs">ANSI BBS ad</a>
@@ -498,47 +46,52 @@
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/ansi-brand">ANSI logo</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/ansi-nfo">ANSI NFO</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/ansi-pack">ANSI pack</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/nfo-tool">ANSI tool</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/text-apple2">Apple II</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/text-atari-st">Atari ST</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/bbs">BBS</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/bbstro">BBStro</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/takedown">Bust &amp; takedown</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/console">Console</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/trial-crackme">Crackme</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/database">Database</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/takedown">bust</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/intro">cracktro</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/console">console</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/trial-crackme">crackme</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/database">database</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/demoscene">Demoscene</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/msdos">DOS</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/msdos-pack">DOS pack</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/drama">Drama</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/advert">For sale</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/drama">drama</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/advert">for sale</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/ftp">FTP</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/how-to">Guides &amp; unprotect</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/how-to">guide or how-to</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/hack">hack</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/html">HTML</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/image">Images</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/image-pack">Image pack</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/installer">Installers</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/intro">Intros &amp; cracktros</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/image">image</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/image-pack">image pack</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/installer">installer</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/intro">intro</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/java">Java</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/job-advert">Job adverts</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/job-advert">job ad</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/linux">Linux</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/macos">macOS</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/magazine">Magazines</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/music">Music &amp; mods</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/news-article">News media</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/magazine">magazine</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/music">music or mod</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/news-article">news media</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/nfo">NFO</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/nfo-tool">NFO &amp; ANSI tools</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/nfo-tool">NFO tool</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/pcboard">PCBoard</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/pcboard-ppe">PPE</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/pdf">PDF</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/proof">Proofs</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/restrict">Restricted</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/script">Scripts</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/standards">Standards</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/text">Text</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/text-pack">Text pack</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/tool">Tools</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/hack">Trainers &amp; hacks</a>
-                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/video">Video</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/proof">proof</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/restrict">restrict</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/script">script</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/standards">standard</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/takedown">takedown</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/text">text</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/text-pack">text pack</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/tool">tool</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/hack">trainer</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/how-to">unprotect</a>
+                <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/video">video</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/windows">Windows</a>
                 <a class="px-2 py-1 rounded border bg-body-tertiary text-body text-decoration-none" rel="nofollow" href="/files/windows-pack">Windows pack</a>
             </div>
@@ -554,9 +107,9 @@
                 <li class="nav-item"><a class="nav-link index-chapter-link" href="#cat-releases">Releases and intros</a></li>
                 <li class="nav-item"><a class="nav-link index-chapter-link" href="#cat-culture">Scene culture</a></li>
                 <li class="nav-item"><a class="nav-link index-chapter-link" href="#cat-media">Text, art, media</a></li>
-                <li class="nav-item"><a class="nav-link index-chapter-link" href="#cat-networks">BBS and online</a></li>
+                <li class="nav-item"><a class="nav-link index-chapter-link" href="#cat-networks">BBS and the Internet</a></li>
                 <li class="nav-item"><a class="nav-link index-chapter-link" href="#cat-platforms">Platforms</a></li>
-                <li class="nav-item"><a class="nav-link index-chapter-link" href="#cat-tools">Tools</a></li>
+                <li class="nav-item"><a class="nav-link index-chapter-link" href="#cat-tools">Tools and help</a></li>
             </ul>
             <div class="index-eyebrow mb-2">Related</div>
             <ul class="nav flex-column gap-1">
@@ -584,8 +137,8 @@
                     <div class="col" data-category-card data-keywords="cracktro crack intro crack screen loader intro dos windows">
                         <div class="card{{$cardClass}}">
                             <div class="card-body d-flex flex-column">
-                                <h3 class="h5 card-title fw-semibold mb-1">Intros &amp; cracktros</h3>
-                                <div class="font-monospace small text-body-secondary mb-2">cracktro &middot; loader &middot; intro &middot; crack-screen</div>
+                                <h3 class="h5 card-title fw-semibold mb-1">Intro &amp; cracktro</h3>
+                                <div class="font-monospace small text-body-secondary mb-2">loader &middot; crackscreen</div>
                                 <p class="card-text small">
                                     Mini adverts created by cracking groups to announce their releases to the community, originally launching whenever the cracked software was run.
                                 </p>
@@ -602,7 +155,7 @@
                         <div class="card{{$cardClass}}">
                             <div class="card-body d-flex flex-column">
                                 <h3 class="h5 card-title fw-semibold mb-1">NFO &amp; release text</h3>
-                                <div class="font-monospace small text-body-secondary mb-2">NFO &middot; information text &middot; README</div>
+                                <div class="font-monospace small text-body-secondary mb-2">information &middot; README</div>
                                 <p class="card-text small">
                                     Stylized plain-text files bundled with Scene releases, documenting group info, release notes, and greetings.
                                 </p>
@@ -616,7 +169,7 @@
                     <div class="col" data-category-card data-keywords="installer installation app setup">
                         <div class="card{{$cardClass}}">
                             <div class="card-body d-flex flex-column">
-                                <h3 class="h5 card-title fw-semibold mb-1">Installers</h3>
+                                <h3 class="h5 card-title fw-semibold mb-1">Installer</h3>
                                 <div class="font-monospace small text-body-secondary mb-2">installation program</div>
                                 <p class="card-text small">
                                     Custom installation programs created by Scene groups to walk users through unpacking and installing multi-disk or repackaged releases.
@@ -631,10 +184,10 @@
                     <div class="col" data-category-card data-keywords="proof release proof photo retail">
                         <div class="card{{$cardClass}}">
                             <div class="card-body d-flex flex-column">
-                                <h3 class="h5 card-title fw-semibold mb-1">Release proofs</h3>
-                                <div class="font-monospace small text-body-secondary mb-2">retail verification</div>
+                                <h3 class="h5 card-title fw-semibold mb-1">Release proof</h3>
+                                <div class="font-monospace small text-body-secondary mb-2">verify</div>
                                 <p class="card-text small">
-                                    Photographs verifying that physical media sold in retail stores was the source of a warez release.
+                                    Photographs verifying that physical media sold in retail stores was the source of a wares release.
                                 </p>
                                 <div class="mt-auto pt-2">
                                     <a href="/files/proof" class="btn btn-sm btn-outline-primary">Browse proofs</a>
@@ -646,8 +199,8 @@
                     <div class="col" data-category-card data-keywords="demo demoscene production visuals audio">
                         <div class="card{{$cardClass}}">
                             <div class="card-body d-flex flex-column">
-                                <h3 class="h5 card-title fw-semibold mb-1">Demoscene productions</h3>
-                                <div class="font-monospace small text-body-secondary mb-2">demo &middot; demoscene</div>
+                                <h3 class="h5 card-title fw-semibold mb-1">Demoscene</h3>
+                                <div class="font-monospace small text-body-secondary mb-2">demo &middot; production</div>
                                 <p class="card-text small">
                                     Artistic executables generating real-time visuals and audio to showcase programming, music, and graphic skill.
                                 </p>
@@ -661,8 +214,8 @@
                     <div class="col" data-category-card data-keywords="magazine disk mag emag zine newsletter issues">
                         <div class="card{{$cardClass}}">
                             <div class="card-body d-flex flex-column">
-                                <h3 class="h5 card-title fw-semibold mb-1">Magazines</h3>
-                                <div class="font-monospace small text-body-secondary mb-2">e-mag &middot; disk mag &middot; zine</div>
+                                <h3 class="h5 card-title fw-semibold mb-1">Magazine</h3>
+                                <div class="font-monospace small text-body-secondary mb-2">emag &middot; diskmag &middot; zine</div>
                                 <p class="card-text small">
                                     Digitally distributed magazines and newsletters where groups and sceners shared articles, reviews, and community gossip before the web.
                                 </p>
@@ -677,16 +230,16 @@
                     <div class="col-md-12" data-category-card data-keywords="file pack ansi pack dos pack msdos pack text pack windows pack image pack collection">
                         <div class="card{{$cardClass}}">
                             <div class="card-body">
-                                <h3 class="h5 card-title fw-semibold mb-1">File packs</h3>
+                                <h3 class="h5 card-title fw-semibold mb-1">File pack</h3>
                                 <p class="card-text small mb-3">
                                     Curated collections of files grouped around a common format or platform.
                                 </p>
                                 <div class="d-flex flex-wrap gap-2">
-                                    <a href="/files/ansi-pack" class="btn btn-sm btn-outline-secondary">ANSI art packs</a>
-                                    <a href="/files/msdos-pack" class="btn btn-sm btn-outline-secondary">{{msdos}} software packs</a>
-                                    <a href="/files/text-pack" class="btn btn-sm btn-outline-secondary">Text &amp; NFO packs</a>
-                                    <a href="/files/windows-pack" class="btn btn-sm btn-outline-secondary">Windows software packs</a>
-                                    <a href="/files/image-pack" class="btn btn-sm btn-outline-secondary">Image packs</a>
+                                    <a href="/files/ansi-pack" class="btn btn-sm btn-outline-secondary">ANSI art</a>
+                                    <a href="/files/msdos-pack" class="btn btn-sm btn-outline-secondary">{{msdos}} software</a>
+                                    <a href="/files/text-pack" class="btn btn-sm btn-outline-secondary">Text &amp; NFO</a>
+                                    <a href="/files/windows-pack" class="btn btn-sm btn-outline-secondary">Windows software</a>
+                                    <a href="/files/image-pack" class="btn btn-sm btn-outline-secondary">Image</a>
                                 </div>
                             </div>
                         </div>
@@ -719,7 +272,7 @@
           <div class="col" data-category-card data-keywords="standards scene rules guidelines">
               <div class="card{{$cardClass}}">
                   <div class="card-body d-flex flex-column">
-                      <h3 class="h5 card-title fw-semibold mb-1">Community rules &amp; standards</h3>
+                      <h3 class="h5 card-title fw-semibold mb-1">Community rules &amp; standard</h3>
                       <p class="card-text small">
                           Documented rules and agreed standards for the various activities of The Scene.
                       </p>
@@ -733,7 +286,7 @@
           <div class="col" data-category-card data-keywords="announcement retirement letter">
               <div class="card{{$cardClass}}">
                   <div class="card-body d-flex flex-column">
-                      <h3 class="h5 card-title fw-semibold mb-1">Announcements</h3>
+                      <h3 class="h5 card-title fw-semibold mb-1">Announcement</h3>
                       <p class="card-text small">
                           Group and individual announcements to their respective communities, often attention-seeking retirement letters.
                       </p>
@@ -747,7 +300,7 @@
           <div class="col" data-category-card data-keywords="job ad application ad trial crackme recruitment">
               <div class="card{{$cardClass}}">
                   <div class="card-body d-flex flex-column">
-                      <h3 class="h5 card-title fw-semibold mb-1">Job applications &amp; crackmes</h3>
+                      <h3 class="h5 card-title fw-semibold mb-1">Job application &amp; crackme</h3>
                       <p class="card-text small">
                           Before Apple's App Store, The Scene used "app" for a form to apply for a role in a group or gain access to a board or site.
                       </p>
@@ -828,8 +381,8 @@
                     <div class="col-md-12" data-category-card data-keywords="ansi color text ansimation ansi animation branding logo ansi bbs advert ansi ftp advert ansi nfo">
                         <div class="card{{$cardClass}}">
                             <div class="card-body">
-                                <h3 class="h5 card-title fw-semibold mb-1">ANSI text art &amp; animations</h3>
-                                <div class="font-monospace small text-body-secondary mb-2">ANSI color text &middot; ANSImation &middot; logos &middot; adverts</div>
+                                <h3 class="h5 card-title fw-semibold mb-1">ANSI text art and animation</h3>
+                                <div class="font-monospace small text-body-secondary mb-2">ANSI &middot; ANSImation &middot; color text &middot; logo &middot; advert</div>
                                 <p class="card-text small mb-3">
                                     Stylized ANSI color text art created for theming Bulletin Board Systems, advertising FTP sites, and designing group logos and NFOs.
                                 </p>
@@ -848,17 +401,18 @@
                     <div class="col-md-12" data-category-card data-keywords="text file amiga text apple 2 apple ii atari st pdf html document">
                         <div class="card{{$cardClass}}">
                             <div class="card-body">
-                                <h3 class="h5 card-title fw-semibold mb-1">Plain text &amp; documents</h3>
+                                <h3 class="h5 card-title fw-semibold mb-1">Text document and text file</h3>
+                                <div class="font-monospace small text-body-secondary mb-2">text &middot; textfile &middot; doc &middot; howto &middot; help</div>
                                 <p class="card-text small mb-3">
                                     The vast majority of Scene releases involve text and documents, prized for being small and platform-agnostic.
                                 </p>
                                 <div class="row row-cols-1 row-cols-md-2 g-2 small">
                                     <div class="col"><a href="/files/text" class="fw-semibold">All text files</a> <span class="text-body-secondary">&middot; across all platforms</span></div>
-                                    <div class="col"><a href="/files/text-apple2" class="fw-semibold">Apple II files</a> <span class="text-body-secondary">&middot; 8-bit Apple microcomputer</span></div>
-                                    <div class="col"><a href="/files/text-amiga" class="fw-semibold">Amiga files</a> <span class="text-body-secondary">&middot; 16-bit Commodore</span></div>
-                                    <div class="col"><a href="/files/pdf" class="fw-semibold">PDF documents</a> <span class="text-body-secondary">&middot; portable document format</span></div>
-                                    <div class="col"><a href="/files/text-atari-st" class="fw-semibold">Atari ST files</a> <span class="text-body-secondary">&middot; 16-bit Atari</span></div>
-                                    <div class="col"><a href="/files/html" class="fw-semibold">HTML documents</a> <span class="text-body-secondary">&middot; web format</span></div>
+                                    <div class="col"><a href="/files/text-apple2" class="fw-semibold">Apple files</a> <span class="text-body-secondary">&middot; Apple II</span></div>
+                                    <div class="col"><a href="/files/text-amiga" class="fw-semibold">Amiga files</a> <span class="text-body-secondary">&middot; Commodore Amiga</span></div>
+                                    <div class="col"><a href="/files/pdf" class="fw-semibold">PDF documents</a> <span class="text-body-secondary">&middot; Portable Document Format</span></div>
+                                    <div class="col"><a href="/files/text-atari-st" class="fw-semibold">Atari files</a> <span class="text-body-secondary">&middot; Atari ST</span></div>
+                                    <div class="col"><a href="/files/html" class="fw-semibold">HTML documents</a> <span class="text-body-secondary">&middot; markup and web format</span></div>
                                 </div>
                             </div>
                         </div>
@@ -867,7 +421,7 @@
                     <div class="col" data-category-card data-keywords="image art picture pixel photoshop photo">
                         <div class="card{{$cardClass}}">
                             <div class="card-body d-flex flex-column">
-                                <h3 class="h5 card-title fw-semibold mb-1">Images</h3>
+                                <h3 class="h5 card-title fw-semibold mb-1">Image</h3>
                                 <p class="card-text small">
                                     Pixel art, Photoshop creations, and historical Scene photos.
                                 </p>
@@ -896,9 +450,9 @@
                         <div class="card{{$cardClass}}">
                             <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
                                 <div>
-                                    <h3 class="h5 card-title fw-semibold mb-1">Videos</h3>
+                                    <h3 class="h5 card-title fw-semibold mb-1">Video</h3>
                                     <p class="card-text small mb-0">
-                                        Pre-YouTube niche series dramatizing The Scene, recordings of TV news reports, and group logo animations.
+                                        Niche series dramatizing the Scene, recordings of TV news reports, and group logo animations.
                                     </p>
                                 </div>
                                 <a href="/files/video" class="btn btn-sm btn-outline-primary text-nowrap">Browse videos</a>
@@ -912,7 +466,7 @@
             <section id="cat-networks" data-category-section style="scroll-margin-top: 5rem;">
                 <div class="mb-3">
                     <div class="index-chapter-era font-monospace mb-1">Section network</div>
-                    <h2 class="h4 fw-semibold mb-0">BBS and online networks</h2>
+                    <h2 class="h4 fw-semibold mb-0">BBS and the Internet</h2>
                 </div>
                 <div class="row row-cols-1 row-cols-md-2 g-3">
                     <div class="col-md-12" data-category-card data-keywords="bbs board bulletin board system bbstro ansi ads image ads text ads">
@@ -954,8 +508,8 @@
                     <div class="col" data-category-card data-keywords="ftp site file site advert topsite">
                         <div class="card{{$cardClass}}">
                             <div class="card-body d-flex flex-column">
-                                <h3 class="h5 card-title fw-semibold mb-1">FTP sites</h3>
-                                <div class="font-monospace small text-body-secondary mb-2">file site</div>
+                                <h3 class="h5 card-title fw-semibold mb-1">FTP site</h3>
+                                <div class="font-monospace small text-body-secondary mb-2">ftp &middot; fxp</div>
                                 <p class="card-text small">
                                     Internet file servers that supplanted dial-up BBSes in the early to mid-1990s for faster release distribution.
                                 </p>
@@ -972,7 +526,7 @@
   <section id="cat-platforms" data-category-section style="scroll-margin-top: 5rem;">
       <div class="mb-3">
           <div class="index-chapter-era font-monospace mb-1">Section platform</div>
-          <h2 class="h4 fw-semibold mb-0">Platforms</h2>
+          <h2 class="h4 fw-semibold mb-0">Platform or system</h2>
       </div>
       <div id="all-other-categories" data-category-card data-keywords="dos ms-dos pc-dos windows console video games macos os x linux unix script shell php perl tcl python ruby java">
           <div class="card">
@@ -991,7 +545,7 @@
                       <li class="nav-item" role="presentation">
                           <button class="nav-link" id="console-tab" data-bs-toggle="tab"
                               data-bs-target="#console-tab-pane" type="button" role="tab"
-                              aria-controls="console-tab-pane" aria-selected="false">Consoles</button>
+                              aria-controls="console-tab-pane" aria-selected="false">console</button>
                       </li>
                       <li class="nav-item" role="presentation">
                           <button class="nav-link" id="mac-tab" data-bs-toggle="tab"
@@ -1006,7 +560,7 @@
                       <li class="nav-item" role="presentation">
                           <button class="nav-link" id="script-tab" data-bs-toggle="tab"
                               data-bs-target="#script-tab-pane" type="button" role="tab"
-                              aria-controls="script-tab-pane" aria-selected="false">Scripts</button>
+                              aria-controls="script-tab-pane" aria-selected="false">script</button>
                       </li>
                       <li class="nav-item" role="presentation">
                           <button class="nav-link" id="java-tab" data-bs-toggle="tab"
@@ -1016,7 +570,7 @@
                       <li class="nav-item" role="presentation">
                           <button class="nav-link" id="db-tab" data-bs-toggle="tab"
                               data-bs-target="#db-tab-pane" type="button" role="tab"
-                              aria-controls="db-tab-pane" aria-selected="false">Database</button>
+                              aria-controls="db-tab-pane" aria-selected="false">database</button>
                       </li>
                   </ul>
               </div>
@@ -1093,13 +647,13 @@
   <section id="cat-tools" data-category-section style="scroll-margin-top: 5rem;">
       <div class="mb-3">
           <div class="index-chapter-era font-monospace mb-1">Section tool</div>
-          <h2 class="h4 fw-semibold mb-0">Tools</h2>
+          <h2 class="h4 fw-semibold mb-0">Tool and help</h2>
       </div>
       <div class="row row-cols-1 row-cols-md-2 g-3">
           <div class="col" data-category-card data-keywords="trainer cheat exploit game hack">
               <div class="card{{$cardClass}}">
                   <div class="card-body d-flex flex-column">
-                      <h3 class="h5 card-title fw-semibold mb-1">Game trainers &amp; hacks</h3>
+                      <h3 class="h5 card-title fw-semibold mb-1">Game trainer or game hack</h3>
                       <p class="card-text small">
                           A small collection of obsolete hacks, exploits, cheats, and trainers for obsolete PC games.
                       </p>
@@ -1109,11 +663,24 @@
                   </div>
               </div>
           </div>
+          <div class="col" data-category-card data-keywords="unprotect guide how-to instruction tutorial">
+              <div class="card{{$cardClass}}">
+                  <div class="card-body d-flex flex-column">
+                      <h3 class="h5 card-title fw-semibold mb-1">Unprotect, instruction, guide or how-to</h3>
+                      <p class="card-text small">
+                          Obsolete texts and how-to guides on how to analyze, patch, and crack obsolete software.
+                      </p>
+                      <div class="mt-auto pt-2">
+                          <a href="/files/how-to" class="btn btn-sm btn-outline-primary">Browse guides</a>
+                      </div>
+                  </div>
+              </div>
+          </div>
 
           <div class="col" data-category-card data-keywords="tool computer tool crack patch decrypt analyze">
               <div class="card{{$cardClass}}">
                   <div class="card-body d-flex flex-column">
-                      <h3 class="h5 card-title fw-semibold mb-1">Computer tools</h3>
+                      <h3 class="h5 card-title fw-semibold mb-1">Computer utility</h3>
                       <p class="card-text small">
                           Obsolete software to analyze, decrypt, patch, and crack other programs.
                       </p>
@@ -1123,11 +690,10 @@
                   </div>
               </div>
           </div>
-
           <div class="col" data-category-card data-keywords="nfo tool ansi tool editor">
               <div class="card{{$cardClass}}">
                   <div class="card-body d-flex flex-column">
-                      <h3 class="h5 card-title fw-semibold mb-1">NFO &amp; ANSI tools</h3>
+                      <h3 class="h5 card-title fw-semibold mb-1">NFO or ANSI utility</h3>
                       <p class="card-text small">
                           Obsolete software designed to create and edit NFO text files and ANSI art.
                       </p>
@@ -1138,19 +704,6 @@
               </div>
           </div>
 
-          <div class="col" data-category-card data-keywords="unprotect guide how-to instruction tutorial">
-              <div class="card{{$cardClass}}">
-                  <div class="card-body d-flex flex-column">
-                      <h3 class="h5 card-title fw-semibold mb-1">Unprotect &amp; guides</h3>
-                      <p class="card-text small">
-                          Obsolete texts and how-to guides on how to analyze, patch, and crack obsolete software.
-                      </p>
-                      <div class="mt-auto pt-2">
-                          <a href="/files/how-to" class="btn btn-sm btn-outline-primary">Browse guides</a>
-                      </div>
-                  </div>
-              </div>
-          </div>
       </div>
   </section>
 
@@ -1220,6 +773,5 @@
   update();
 })();
 </script>
-{{- end }}
 </div>
 {{- end}}

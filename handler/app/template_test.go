@@ -916,13 +916,37 @@ func TestCategoriesTemplate(t *testing.T) {
 	tmpl, err := template.New("categories.tmpl").Funcs(wa.FuncMap(t.Context(), db)).
 		ParseFiles(
 			filepath.Join("..", "..", "view", "app", "categories.tmpl"),
-			filepath.Join("..", "..", "view", "app", "categoriesmore.tmpl"),
+		)
+	be.Err(t, err, nil)
+
+	var buf bytes.Buffer
+	err = tmpl.ExecuteTemplate(&buf, "content", map[string]any{})
+	be.Err(t, err, nil)
+	catOut := buf.String()
+	be.True(t, strings.Contains(catOut, `<div class="container-xxl">`))
+	be.True(t, !strings.Contains(catOut, `id="category-stats-table"`))
+	be.True(t, strings.Contains(catOut, `id="category-filter"`))
+	be.True(t, strings.Contains(catOut, `data-category-card`))
+	be.True(t, strings.Contains(catOut, `aria-controls="windows-tab-pane" aria-selected="false"`))
+	be.True(t, strings.Contains(catOut, `/files/text-amiga`))
+	be.True(t, !strings.Contains(catOut, `class="badge bg-`))
+	be.True(t, !strings.Contains(catOut, `lead card-link`))
+	be.True(t, !strings.Contains(catOut, `card-subtitle lead`))
+}
+
+func TestStatisticsTemplate(t *testing.T) {
+	t.Parallel()
+
+	wa := app.WebApp{}
+	db := &sql.DB{}
+	tmpl, err := template.New("statistics.tmpl").Funcs(wa.FuncMap(t.Context(), db)).
+		ParseFiles(
+			filepath.Join("..", "..", "view", "app", "statistics.tmpl"),
 		)
 	be.Err(t, err, nil)
 
 	var buf bytes.Buffer
 	err = tmpl.ExecuteTemplate(&buf, "content", map[string]any{
-		"stats": true,
 		"statSummary": map[string]any{
 			"CountFmt":  "42",
 			"BytesFmt":  "2.0 kB",
@@ -956,19 +980,6 @@ func TestCategoriesTemplate(t *testing.T) {
 	be.True(t, strings.Contains(out, `href="/file"`))
 	be.True(t, !strings.Contains(out, `id="category-filter"`))
 	be.True(t, !strings.Contains(out, `/files/text-amiga`))
-
-	buf.Reset()
-	err = tmpl.ExecuteTemplate(&buf, "content", map[string]any{"stats": false})
-	be.Err(t, err, nil)
-	catOut := buf.String()
-	be.True(t, !strings.Contains(catOut, `id="category-stats-table"`))
-	be.True(t, strings.Contains(catOut, `id="category-filter"`))
-	be.True(t, strings.Contains(catOut, `data-category-card`))
-	be.True(t, strings.Contains(catOut, `aria-controls="windows-tab-pane" aria-selected="false"`))
-	be.True(t, strings.Contains(catOut, `/files/text-amiga`))
-	be.True(t, !strings.Contains(catOut, `class="badge bg-`))
-	be.True(t, !strings.Contains(catOut, `lead card-link`))
-	be.True(t, !strings.Contains(catOut, `card-subtitle lead`))
 }
 
 func TestArtifactsTemplate(t *testing.T) {

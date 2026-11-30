@@ -120,6 +120,7 @@ var pages = Page{ //nolint:gosec // false positive
 	"searchpost":    "searchpost.tmpl",
 	"signin":        "signin.tmpl",
 	"signout":       "signout.tmpl",
+	"statistics":    "statistics.tmpl",
 	"status":        "status.tmpl",
 	"terms":         "terms.tmpl",
 	"thanks":        "thanks.tmpl",

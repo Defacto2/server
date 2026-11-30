@@ -29,6 +29,7 @@ import (
 const (
 	limit      = 198 // per-page record limit
 	categories = "categories"
+	statistics = "statistics"
 )
 
 // Artifacts is the handler for the list and preview of the files page.
@@ -253,9 +254,13 @@ func Categories(sl *slog.Logger, c *echo.Context, db *sql.DB, withStats bool) er
 		data["stats"] = false
 	}
 
-	err = c.Render(http.StatusOK, categories, data)
+	tmpl := categories
+	if withStats {
+		tmpl = statistics
+	}
+	err = c.Render(http.StatusOK, tmpl, data)
 	if err != nil {
-		return InternalErr(sl, c, categories, err)
+		return InternalErr(sl, c, tmpl, err)
 	}
 	return nil
 }
