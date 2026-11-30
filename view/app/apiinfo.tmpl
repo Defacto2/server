@@ -32,7 +32,7 @@
                       You <a href="/policy">must</a> give credit to defacto2.net for each piece of content you use. 
                       This attribution can be placed on the content itself or in a separate file.
                     </p>
-                    <p>No rate limiting is currently enforced on API endpoints. However, excessive requests may be temporarily blocked.</p>
+                    <p>No authentication or rate limiting is currently enforced on the API endpoints. AI and excessive scrapping is blocked. Instead you should download and use the database.</p>
                 </div>
                 <div class="card-header bg-body-tertiary">
                     <h2 class="h5 mb-0">Base URL and example links</h2>
@@ -91,13 +91,10 @@
                         <li><a href="{{$api}}websites">{{$baseUrl}}websites</a> <span class="text-body-secondary">(curated websites)</span></li>
                       </ul>
                     </details>
-                    <p>No authentication is required for the read-only API endpoints.</p>
                     <div class="alert alert-success" role="alert">
                       28-Nov-2026, Bug fixes v1.0.2 : fixed artifact releaser and Pouet/YouTube relationship URLs, scener error status codes, and concurrent milestone safety.
-                      <br>04-Oct-2026, Typo fix v1.0.1 : "group" > "urls" > "api" was returning "/api/v1releaser/".
-                      <br>19-May-2025, The API v1 is live! The response header <var>X-Api-Version</var> contains the current version value.
                       <div class="text-body-secondary">
-                        You could use <a href="https://chromewebstore.google.com/detail/json-beautifier-and-edito/lpopeocbeepakdnipejhlpcmifheolpl">JSON-beautifier</a> browser extension to make this data readable.
+                        In a web browser you can use the <a href="https://chromewebstore.google.com/detail/json-beautifier-and-edito/lpopeocbeepakdnipejhlpcmifheolpl">JSON-beautifier</a> extension to make this data readable.
                       </div>
                     </div>
                 </div>
@@ -1388,14 +1385,6 @@ fetch('{{$baseUrl}}areacodes/search/602')
 {{- /* 
   Other information table 
 */ -}}
-            <div class="card mb-4">
-                <div class="card-header bg-body-tertiary">
-                    <h2 class="h5 mb-0">Rate Limiting</h2>
-                </div>
-                <div class="card-body">
-                    <p>No rate limiting is currently enforced on API endpoints. However, excessive requests may be temporarily blocked.</p>
-                </div>
-            </div>
             <div id="sec-errors" class="card mb-4" style="scroll-margin-top: 4.5rem;">
                 <div class="card-header bg-body-tertiary">
                     <h2 class="h5 mb-0">Error Codes</h2>

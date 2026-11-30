@@ -264,7 +264,7 @@ func Policy(sl *slog.Logger, c *echo.Context) error {
 		title:       "Copyright and privacy",
 		h1:          "© Copyright and privacy",
 		logo:        "Copyright & privacy",
-		lead:        "How we handle visitor privacy and how Defacto2 content may be reused.",
+		lead:        "How we handle visitor privacy and how the Defacto2 content may be reused.",
 		description: "Defacto2 privacy policy and Creative Commons copyright licensing.",
 	})
 }
