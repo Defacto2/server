@@ -22,7 +22,7 @@ importers:
         version: 17.14.0
       hihtml:
         specifier: github:j9t/hihtml
-        version: https://codeload.github.com/j9t/hihtml/tar.gz/22e8ff3c62c76b5c3701631d09146a8cc0a27466
+        version: https://codeload.github.com/j9t/hihtml/tar.gz/513e8db153f6e76fed06d13ab65567c4366c3f2e
       markdown-spellcheck:
         specifier: 1.3.1
         version: 1.3.1(sinon@1.17.7)
@@ -970,8 +970,8 @@ packages:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
-  hihtml@https://codeload.github.com/j9t/hihtml/tar.gz/22e8ff3c62c76b5c3701631d09146a8cc0a27466:
-    resolution: {gitHosted: true, integrity: sha512-OPZuU1DMwaMe+7vEDXkUn05g7x0ZpxJ1zgGh1yBh/3/gJcqQlxa30SITPZ/kzl9jENfYGK348InEVhiLab2WQg==, tarball: https://codeload.github.com/j9t/hihtml/tar.gz/22e8ff3c62c76b5c3701631d09146a8cc0a27466}
+  hihtml@https://codeload.github.com/j9t/hihtml/tar.gz/513e8db153f6e76fed06d13ab65567c4366c3f2e:
+    resolution: {gitHosted: true, integrity: sha512-TwmrUBFvC9PEJycSlhbMH/f9s6BIsYmR8d4wna7OaZ13oJZYxrG7CNayPxDAVIE+fROs9S8v5j/Y3foVegNLDw==, tarball: https://codeload.github.com/j9t/hihtml/tar.gz/513e8db153f6e76fed06d13ab65567c4366c3f2e}
     version: 1.8.3
     hasBin: true
 
@@ -3097,7 +3097,7 @@ snapshots:
     dependencies:
       function-bind: 1.1.2
 
-  hihtml@https://codeload.github.com/j9t/hihtml/tar.gz/22e8ff3c62c76b5c3701631d09146a8cc0a27466:
+  hihtml@https://codeload.github.com/j9t/hihtml/tar.gz/513e8db153f6e76fed06d13ab65567c4366c3f2e:
     dependencies:
       commander: 15.1.0
       entities: 9.0.0
