@@ -126,6 +126,7 @@ var pages = Page{ //nolint:gosec // false positive
 	"thanks":        "thanks.tmpl",
 	"thescene":      "thescene.tmpl",
 	"titles":        "titles.tmpl",
+	"wallmation":    "wallmation.tmpl",
 	websites:        websitesTmpl,
 }
 

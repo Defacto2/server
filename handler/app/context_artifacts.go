@@ -21,7 +21,9 @@ import (
 	"github.com/Defacto2/server/internal/nils"
 	"github.com/Defacto2/server/internal/postgres/models"
 	"github.com/Defacto2/server/model"
+	"github.com/Defacto2/server/model/querymod"
 	"github.com/aarondl/sqlboiler/v4/boil"
+	"github.com/aarondl/sqlboiler/v4/queries/qm"
 	"github.com/dustin/go-humanize"
 	"github.com/labstack/echo/v5"
 )
@@ -30,6 +32,7 @@ const (
 	limit      = 198 // per-page record limit
 	categories = "categories"
 	statistics = "statistics"
+	wallmation = "wallmation"
 )
 
 // Artifacts is the handler for the list and preview of the files page.
@@ -261,6 +264,41 @@ func Categories(sl *slog.Logger, c *echo.Context, db *sql.DB, withStats bool) er
 	err = c.Render(http.StatusOK, tmpl, data)
 	if err != nil {
 		return InternalErr(sl, c, tmpl, err)
+	}
+	return nil
+}
+
+// Wallmation is the handler for the single-page wall of ANSImation thumbnails.
+func Wallmation(sl *slog.Logger, c *echo.Context, db *sql.DB) error {
+	const format = "wallmation context: %w"
+	if err := nils.Check(sl, c, db); err != nil {
+		return fmt.Errorf(format, err)
+	}
+
+	const title = "Wallmation"
+	const descr = "The endless wall of animated ANSI text art thumbnails."
+	const leadr = "All the ANSImations side by side!"
+
+	data := empty(c)
+	data.SetNoIndex(true)
+	data.SetHeader(title, title, leadr, title, descr)
+	data["fluid"] = true
+
+	ctx := c.Request().Context()
+	records, err := models.Files(
+		qm.Where(model.ClauseNoSoftDel),
+		querymod.AnimationExpr(),
+		qm.OrderBy(model.ClauseOldDate),
+	).All(ctx, db)
+	if err != nil {
+		sl.Warn("context_wallmation", slog.Any("error", err))
+		data.SetDatabaseErr(true)
+		records = models.FileSlice{}
+	}
+	data["records"] = records
+
+	if err = c.Render(http.StatusOK, wallmation, data); err != nil {
+		return InternalErr(sl, c, wallmation, err)
 	}
 	return nil
 }

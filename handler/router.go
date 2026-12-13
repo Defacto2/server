@@ -429,6 +429,9 @@ func (serv *Server) files(sl *slog.Logger, s *echo.Group, db *sql.DB, dirs app.D
 	s.GET("/files/one-offs/a-z", func(c *echo.Context) error {
 		return app.Artifacts(sl, c, db, "one-offs-az", "1")
 	})
+	s.GET("/files/wallmation", func(c *echo.Context) error {
+		return app.Wallmation(sl, c, db)
+	})
 	s.GET("/files/:id/:page", func(c *echo.Context) error {
 		uri := c.Param("id")
 		switch uri {

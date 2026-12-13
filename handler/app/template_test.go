@@ -982,6 +982,49 @@ func TestStatisticsTemplate(t *testing.T) {
 	be.True(t, !strings.Contains(out, `/files/text-amiga`))
 }
 
+func TestWallmationTemplate(t *testing.T) {
+	t.Parallel()
+
+	wa := app.WebApp{}
+	db := &sql.DB{}
+	funcs := wa.FuncMap(t.Context(), db)
+	funcs["animPreview"] = func(unid string) string {
+		return "/preview/" + unid + ".webp"
+	}
+	funcs["recordThumbnailSrc"] = func(unid, ext string) string {
+		if ext == "webp" {
+			return "/thumb/" + unid + ".webp"
+		}
+		return ""
+	}
+	tmpl, err := template.New("wallmation.tmpl").Funcs(funcs).
+		ParseFiles(
+			filepath.Join("..", "..", "view", "app", "wallmation.tmpl"),
+		)
+	be.Err(t, err, nil)
+
+	var buf bytes.Buffer
+	err = tmpl.ExecuteTemplate(&buf, "content", map[string]any{
+		"records": models.FileSlice{
+			{
+				ID:          42,
+				UUID:        null.StringFrom("abc-123"),
+				Filename:    null.StringFrom("demo.ans"),
+				RecordTitle: null.StringFrom("Cool ANSImation"),
+			},
+		},
+	})
+	be.Err(t, err, nil)
+
+	out := buf.String()
+	be.True(t, strings.Contains(out, `id="wallmation-grid"`))
+	be.True(t, strings.Contains(out, `href="/files/animation"`))
+	be.True(t, strings.Contains(out, `class="wallmation-tile"`))
+	be.True(t, strings.Contains(out, `title="Cool ANSImation"`))
+	be.True(t, strings.Contains(out, `data-anim="/preview/abc-123.webp"`))
+	be.True(t, strings.Contains(out, `data-static="/thumb/abc-123.webp"`))
+}
+
 func TestArtifactsTemplate(t *testing.T) {
 	t.Parallel()
 

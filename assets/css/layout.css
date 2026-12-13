@@ -1297,3 +1297,63 @@ pre#precontentCP437 {
     position: absolute;
   }
 }
+
+/* ============================================================
+ * ANSImation wall (/files/wallmation)
+ * ============================================================ */
+.wallmation-shell {
+  background: #0b0d10;
+  border-top: 1px solid rgb(255 255 255 / 8%);
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
+}
+
+.wallmation-grid {
+  --wall-tile: 320px;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--wall-tile), 1fr));
+  gap: 4px;
+  padding: 4px;
+}
+
+.wallmation-grid[data-size="sm"] {
+  --wall-tile: 120px;
+}
+
+.wallmation-grid[data-size="md"] {
+  --wall-tile: 180px;
+}
+
+.wallmation-grid[data-size="lg"] {
+  --wall-tile: 320px;
+}
+
+.wallmation-tile {
+  display: block;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid #1f242d;
+  border-radius: 3px;
+  transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.wallmation-tile:hover,
+.wallmation-tile:focus-visible {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 1px #0d6efd, 0 4px 16px rgb(0 0 0 / 70%);
+  transform: scale(1.03);
+  z-index: 2;
+  outline: none;
+}
+
+.wallmation-tile picture,
+.wallmation-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none !important;
+  object-fit: cover;
+  border-radius: 0;
+}

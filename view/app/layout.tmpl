@@ -207,6 +207,7 @@
                 <li><a class="dropdown-item" data-bs-toggle="tooltip" data-bs-title="Adverts for bulletin board systems" href="/files/bbs" rel="nofollow">BBS ads</a></li>
                 <li><a class="dropdown-item" data-bs-toggle="tooltip" data-bs-title="Text art of the 1990s" href="/files/ansi" rel="nofollow">ANSI art</a></li>
                 <li><a class="dropdown-item" data-bs-toggle="tooltip" data-bs-title="Animated adverts for bulletin board systems" href="/files/animation" rel="nofollow">ANSImations</a></li>
+                <li><a class="dropdown-item" data-bs-toggle="tooltip" data-bs-title="A wall of animated BBS adverts" href="/files/wallmation" rel="nofollow">Wallmation</a></li>
                 <li><a class="dropdown-item" href="/areacodes">Area codes <small><small>NANP</small></small></a></li>
               </ul>
             </li>
@@ -289,7 +290,7 @@
       </div>
     </nav>
   </header>
-  <div class="container-xxl pt-3 pt-lg-4" id="box-container">
+  <div class="{{if index . "fluid"}}container-fluid{{else}}container-xxl{{end}} pt-3 pt-lg-4" id="box-container">
   {{- block "modal" . -}}{{ "<!-- Modal popup content here -->" | safeHTML -}}{{end}}
   {{- block "uploader" . -}}{{ "<!-- Uploader content here -->" | safeHTML -}}{{end}}
   {{- block "uploadermodal" . -}}{{ "<!-- Uploader modal content here -->" | safeHTML -}}{{end}}
