@@ -333,6 +333,9 @@ func (wa *WebApp) FuncClosure() template.FuncMap {
 		"animPreview": func(unid string) string {
 			return simple.AnimPreview(unid, dir.Directory(wa.Environment.AbsPreview))
 		},
+		"thumbURL": func(unid string) string {
+			return simple.ThumbURL(unid, dir.Directory(wa.Environment.AbsThumbnail))
+		},
 		"thumb": func(unid, desc string, bottom bool) template.HTML {
 			return simple.Thumb(unid, desc, dir.Directory(wa.Environment.AbsThumbnail), bottom)
 		},

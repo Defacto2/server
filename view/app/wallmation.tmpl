@@ -4,32 +4,29 @@
 {{- define "content" }}
 <div class="container-fluid px-3 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2 small">
   <div class="d-flex flex-wrap align-items-center gap-2">
-    <span class="text-body-secondary font-monospace">{{ len .records }} animations</span>
+    <span id="wallmation-count" class="text-body-secondary font-monospace">{{ len .records }} animations</span>
     <span class="text-body-secondary">&middot;</span>
     <a href="/files/animation" class="text-decoration-none">Escape to the static view</a>
   </div>
   <div class="d-flex align-items-center gap-2">
     <span class="text-body-secondary">Tile size:</span>
     <div class="btn-group btn-group-sm" role="group" aria-label="Wall tile size">
-      <button type="button" class="btn btn-outline-secondary" data-wall-size="sm" aria-pressed="false">Small</button>
-      <button type="button" class="btn btn-outline-secondary" data-wall-size="md" aria-pressed="false">Medium</button>
-      <button type="button" class="btn btn-primary" data-wall-size="lg" aria-pressed="true">Large</button>
+      <button type="button" class="btn btn-primary" data-wall-size="md" aria-pressed="true">Medium</button>
+      <button type="button" class="btn btn-outline-secondary" data-wall-size="lg" aria-pressed="false">Large</button>
+      <button type="button" class="btn btn-outline-secondary" data-wall-size="xl" aria-pressed="false">Super</button>
     </div>
   </div>
 </div>
 
 <div class="wallmation-shell mb-4">
-  <div id="wallmation-grid" class="wallmation-grid" data-size="lg">
-    {{- $blank := "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" }}
+  <div id="wallmation-grid" class="wallmation-grid" data-size="md">
     {{- range .records }}
       {{- $anim := animPreview .UUID.String }}
       {{- if ne $anim "" }}
         {{- $label := .RecordTitle.String }}
         {{- if eq $label "" }}{{- $label = .Filename.String }}{{- end }}
-        {{- $static := recordThumbnailSrc .UUID.String "webp" }}
-        {{- if eq $static "" }}{{- $static = recordThumbnailSrc .UUID.String "png" }}{{- end }}
-        {{- if eq $static "" }}{{- $static = $blank }}{{- end }}
-        <a class="wallmation-tile" href="{{ linkHref .ID }}" title="{{ $label }}"><img src="{{ $static }}" data-static="{{ $static }}" data-anim="{{ $anim }}" loading="lazy" decoding="async" alt="{{ $label }}"></a>
+        {{- $static := thumbURL .UUID.String }}
+        <a class="wallmation-tile" href="{{ linkHref .ID }}" title="{{ $label }}"><img{{ if ne $static "" }} src="{{ $static }}"{{ end }} data-static="{{ $static }}" data-anim="{{ $anim }}?wall=1" loading="lazy" decoding="async" alt="{{ $label }}"></a>
       {{- end }}
     {{- end }}
   </div>
@@ -41,7 +38,7 @@
   if (!grid) return;
 
   const STORAGE_KEY = 'wallmation-tile-size';
-  const validSizes = new Set(['sm', 'md', 'lg']);
+  const validSizes = new Set(['md', 'lg', 'xl']);
   const buttons = Array.from(document.querySelectorAll('[data-wall-size]'));
 
   function applySize(size, persist) {
@@ -73,7 +70,10 @@
     btn.addEventListener('click', () => applySize(btn.dataset.wallSize, true));
   });
 
+  const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   const imgs = Array.from(grid.querySelectorAll('img[data-anim]'));
+  const countEl = document.getElementById('wallmation-count');
+  if (countEl) countEl.textContent = `${imgs.length} animations`;
   const visible = new Set();
 
   function play(img) {
@@ -83,8 +83,9 @@
   }
 
   function pause(img) {
-    if (img.getAttribute('src') !== img.dataset.static) {
-      img.setAttribute('src', img.dataset.static);
+    const fallback = img.dataset.static || BLANK;
+    if (img.getAttribute('src') !== fallback) {
+      img.setAttribute('src', fallback);
     }
   }
 

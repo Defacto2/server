@@ -932,6 +932,20 @@ func AnimPreview(unid string, preview dir.Directory) string {
 	return strings.Join([]string{config.StaticOriginal(), unid + webp}, "/")
 }
 
+// ThumbURL returns the static URL of the thumbnail image (WebP or PNG)
+// if it exists on disk, or an empty string otherwise.
+func ThumbURL(unid string, thumbnail dir.Directory) string {
+	if unid == "" {
+		return ""
+	}
+	for _, ext := range [...]string{webp, png} {
+		if helper.Stat(thumbnail.Join(unid + ext)) {
+			return strings.Join([]string{config.StaticThumb(), unid + ext}, "/")
+		}
+	}
+	return ""
+}
+
 func Thumb(unid, desc string, thumbnail dir.Directory, bottom bool) template.HTML {
 	img := func(src, class string) string {
 		alt := template.HTMLEscapeString(strings.ToLower(desc) + " thumbnail")

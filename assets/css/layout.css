@@ -1316,16 +1316,16 @@ pre#precontentCP437 {
   padding: 4px;
 }
 
-.wallmation-grid[data-size="sm"] {
-  --wall-tile: 120px;
-}
-
 .wallmation-grid[data-size="md"] {
-  --wall-tile: 180px;
+  --wall-tile: 320px;
 }
 
 .wallmation-grid[data-size="lg"] {
-  --wall-tile: 320px;
+  --wall-tile: 480px;
+}
+
+.wallmation-grid[data-size="xl"] {
+  --wall-tile: 640px;
 }
 
 .wallmation-tile {
@@ -1354,6 +1354,6 @@ pre#precontentCP437 {
   width: 100%;
   height: 100%;
   max-height: none !important;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 0;
 }

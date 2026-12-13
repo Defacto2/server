@@ -184,7 +184,15 @@ func (serv *Server) static(e *echo.Echo) *echo.Echo {
 	e.Static(config.StaticThumb(), fsRoot)
 
 	fsRoot = strings.TrimPrefix(serv.Environment.AbsPreview.String(), "/")
-	e.Static(config.StaticOriginal(), fsRoot)
+	orig := e.Group(config.StaticOriginal(), func(next echo.HandlerFunc) echo.HandlerFunc {
+		return func(c *echo.Context) error {
+			if c.QueryParam("wall") == "1" && strings.HasSuffix(strings.ToLower(c.Request().URL.Path), ".webp") {
+				c.Response().Header().Set(CacheControl, "public, max-age=86400")
+			}
+			return next(c)
+		}
+	})
+	orig.Static("", fsRoot)
 
 	return e
 }

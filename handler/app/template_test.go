@@ -991,11 +991,8 @@ func TestWallmationTemplate(t *testing.T) {
 	funcs["animPreview"] = func(unid string) string {
 		return "/preview/" + unid + ".webp"
 	}
-	funcs["recordThumbnailSrc"] = func(unid, ext string) string {
-		if ext == "webp" {
-			return "/thumb/" + unid + ".webp"
-		}
-		return ""
+	funcs["thumbURL"] = func(unid string) string {
+		return "/thumb/" + unid + ".webp"
 	}
 	tmpl, err := template.New("wallmation.tmpl").Funcs(funcs).
 		ParseFiles(
@@ -1021,8 +1018,9 @@ func TestWallmationTemplate(t *testing.T) {
 	be.True(t, strings.Contains(out, `href="/files/animation"`))
 	be.True(t, strings.Contains(out, `class="wallmation-tile"`))
 	be.True(t, strings.Contains(out, `title="Cool ANSImation"`))
-	be.True(t, strings.Contains(out, `data-anim="/preview/abc-123.webp"`))
+	be.True(t, strings.Contains(out, `data-anim="/preview/abc-123.webp?wall=1"`))
 	be.True(t, strings.Contains(out, `data-static="/thumb/abc-123.webp"`))
+	be.True(t, !strings.Contains(out, `#ZgotmplZ`))
 }
 
 func TestArtifactsTemplate(t *testing.T) {

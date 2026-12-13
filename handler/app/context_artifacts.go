@@ -268,6 +268,12 @@ func Categories(sl *slog.Logger, c *echo.Context, db *sql.DB, withStats bool) er
 	return nil
 }
 
+// wallmationSkip lists obfuscated artifact IDs excluded from /files/wallmation.
+var wallmationSkip = map[string]struct{}{
+	"b7287ba": {},
+	"a91c3f0": {},
+}
+
 // Wallmation is the handler for the single-page wall of ANSImation thumbnails.
 func Wallmation(sl *slog.Logger, c *echo.Context, db *sql.DB) error {
 	const format = "wallmation context: %w"
@@ -295,7 +301,14 @@ func Wallmation(sl *slog.Logger, c *echo.Context, db *sql.DB) error {
 		data.SetDatabaseErr(true)
 		records = models.FileSlice{}
 	}
-	data["records"] = records
+	filtered := make(models.FileSlice, 0, len(records))
+	for _, rec := range records {
+		if _, blocked := wallmationSkip[helper.ObfuscateID(rec.ID)]; blocked {
+			continue
+		}
+		filtered = append(filtered, rec)
+	}
+	data["records"] = filtered
 
 	if err = c.Render(http.StatusOK, wallmation, data); err != nil {
 		return InternalErr(sl, c, wallmation, err)
