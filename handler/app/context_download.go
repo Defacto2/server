@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/http"
 
 	"github.com/Defacto2/server/handler/download"
 	"github.com/Defacto2/server/internal/dir"
@@ -84,6 +85,12 @@ func Download(sl *slog.Logger, c *echo.Context, db *sql.DB, path dir.Directory) 
 	}
 
 	if err := d.HTTPSend(sl, c, db); err != nil {
+		if errors.Is(err, download.ErrBusy) {
+			r := c.Response()
+			r.Header().Set("Retry-After", download.LargeRetryAfter)
+			r.Header().Set("X-Robots-Tag", "noindex, nofollow")
+			return c.String(http.StatusServiceUnavailable, "Too many large downloads in progress, please try again shortly.\n")
+		}
 		if errors.Is(err, download.ErrStat) {
 			return FileMissingErr(sl, c, dx, err)
 		}

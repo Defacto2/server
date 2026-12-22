@@ -25,9 +25,23 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
+const (
+	// LargeFileThreshold is the file size above which non-editor downloads
+	// share the global concurrency cap.
+	LargeFileThreshold int64 = 15 * 1024 * 1024
+	// maxConcurrentLarge is the maximum number of simultaneous large downloads
+	// served to non-editors.
+	maxConcurrentLarge = 3
+	// LargeRetryAfter is the Retry-After header value sent with 503 responses.
+	LargeRetryAfter = "30"
+)
+
 var (
 	ErrNone = errors.New("download: not found")
 	ErrStat = errors.New("download: file kept on this server cannot be found")
+	ErrBusy = errors.New("download: too many concurrent large downloads")
+
+	largeSem = make(chan struct{}, maxConcurrentLarge)
 )
 
 // Checksum serves the checksums for the requested file.
@@ -153,6 +167,22 @@ func (d Download) HTTPSend(sl *slog.Logger, c *echo.Context, db *sql.DB) error {
 		text := tags.IsText(art.Platform.String)
 		ext := filepath.Ext(art.Filename.String)
 		return inline(c, text, file, name, ext)
+	}
+
+	if !sess.Editor(c) {
+		info, err := os.Stat(file)
+		if err != nil {
+			logWarn("cannot stat the download file", file, art.Filename.String, art.ID)
+			return fmt.Errorf("%s, %w: %s", msg, ErrStat, name)
+		}
+		if info.Size() > LargeFileThreshold {
+			select {
+			case largeSem <- struct{}{}:
+				defer func() { <-largeSem }()
+			default:
+				return fmt.Errorf("%s: %w", msg, ErrBusy)
+			}
+		}
 	}
 
 	lastmod := LastModified(art)

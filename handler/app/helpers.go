@@ -153,7 +153,7 @@ func firstLead(art *models.File) template.HTML {
 	chip := ""
 	if len(a) > 0 {
 		chip = `<span class="bg-body-tertiary border rounded px-2 py-0 font-monospace fs-6 text-body-secondary">` +
-			template.HTMLEscapeString(string(a)) + `</span>`
+			string(a) + `</span>`
 	}
 
 	rel := releasersHrefs(art)
