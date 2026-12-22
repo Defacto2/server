@@ -14,13 +14,19 @@
           All <span class="badge text-bg-secondary ms-1">{{$rep.TotalClusters}}</span>
         </button>
         <button type="button" class="btn btn-sm btn-outline-secondary dup-tier-btn" data-tier="1" aria-pressed="false">
-          Tier 1: Normalized <span class="badge text-bg-secondary ms-1">{{len $rep.Tier1}}</span>
+          T1: Normalized <span class="badge text-bg-secondary ms-1">{{len $rep.Tier1}}</span>
         </button>
         <button type="button" class="btn btn-sm btn-outline-secondary dup-tier-btn" data-tier="2" aria-pressed="false">
-          Tier 2: Word Swaps <span class="badge text-bg-secondary ms-1">{{len $rep.Tier2}}</span>
+          T2: Word swaps <span class="badge text-bg-secondary ms-1">{{len $rep.Tier2}}</span>
         </button>
         <button type="button" class="btn btn-sm btn-outline-secondary dup-tier-btn" data-tier="3" aria-pressed="false">
-          Tier 3: 1-Char Typos <span class="badge text-bg-secondary ms-1">{{len $rep.Tier3}}</span>
+          T3: Typos <span class="badge text-bg-secondary ms-1">{{len $rep.Tier3}}</span>
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary dup-tier-btn" data-tier="typo2" aria-pressed="false">
+          T2 Typo pairs <span class="badge text-bg-secondary ms-1" id="dup-count-typo2">0</span>
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary dup-tier-btn" data-tier="single" aria-pressed="false">
+          1-File <span class="badge text-bg-secondary ms-1" id="dup-count-single">0</span>
         </button>
       </div>
       <div class="d-flex flex-wrap align-items-center gap-1" role="group" aria-label="Filter by category">
@@ -28,6 +34,7 @@
         <button type="button" class="btn btn-sm btn-outline-secondary dup-kind-btn" data-kind="Group" aria-pressed="false">Groups</button>
         <button type="button" class="btn btn-sm btn-outline-secondary dup-kind-btn" data-kind="BBS" aria-pressed="false">BBS</button>
         <button type="button" class="btn btn-sm btn-outline-secondary dup-kind-btn" data-kind="FTP" aria-pressed="false">FTP</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary dup-kind-btn" data-kind="Magazine" aria-pressed="false">Magazines</button>
       </div>
     </div>
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
@@ -63,12 +70,12 @@
 {{- end }}
 
 {{- define "dupcard" }}
-<div class="col dup-item" data-tier="{{.Tier}}" data-kind="{{.Kind}}">
+<div class="col dup-item" data-tier="{{.Tier}}" data-kind="{{.Kind}}" data-reason="{{.Reason}}" data-size="{{len .Entries}}">
   <div class="card h-100 bg-body-tertiary border">
     <div class="card-header d-flex justify-content-between align-items-center py-2 px-3 small">
       <span class="fw-medium text-body-secondary">{{.Reason}}</span>
       <div class="d-flex align-items-center gap-1">
-        <span class="badge {{if eq .Kind "BBS"}}text-bg-info{{else if eq .Kind "FTP"}}text-bg-warning{{else}}text-bg-primary{{end}} fw-normal">{{.Kind}}</span>
+        <span class="badge {{if eq .Kind "BBS"}}text-bg-info{{else if eq .Kind "FTP"}}text-bg-warning{{else if eq .Kind "Magazine"}}text-bg-success{{else}}text-bg-primary{{end}} fw-normal">{{.Kind}}</span>
         <span class="badge text-bg-secondary fw-normal">Tier {{.Tier}}</span>
       </div>
     </div>

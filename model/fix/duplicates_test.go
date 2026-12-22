@@ -91,6 +91,7 @@ func TestDuplicatesEdges(t *testing.T) {
 		{Releaser: "ACME", Count: 10},
 		{Releaser: "ACME BBS", Count: 8},
 		{Releaser: "ACME FTP", Count: 6},
+		{Releaser: "ACME", Count: 4, IsMagazine: true},
 		{Releaser: "ACID", Count: 20},
 		{Releaser: "ACIDS", Count: 1},
 	})
@@ -111,4 +112,66 @@ func TestDuplicatesEdges(t *testing.T) {
 	be.Err(t, err)
 	_, err = fix.MergeReleaser(t.Context(), nil, "A", "B")
 	be.Err(t, err)
+}
+
+func TestDuplicatesSuffixesNumeralsTypos(t *testing.T) {
+	t.Parallel()
+
+	rows := []fix.ReleaserCount{
+		// BBS / FTP suffix variations
+		{Releaser: "SHADOW BBS", Count: 12},
+		{Releaser: "SHADOW-BBS", Count: 1},
+		{Releaser: "SHADOW BULLETIN BOARD", Count: 1},
+		{Releaser: "SHADOW BULLETIN BOARD SYSTEM", Count: 1},
+		{Releaser: "WAREZ FTP", Count: 10},
+		{Releaser: "WAREZ-FTP", Count: 1},
+		// Added numerals: zero, five/v, ten
+		{Releaser: "SECTOR ZERO", Count: 8},
+		{Releaser: "SECTOR 0", Count: 2},
+		{Releaser: "CHANNEL V", Count: 9},
+		{Releaser: "CHANNEL FIVE", Count: 3},
+		{Releaser: "CHANNEL 5", Count: 1},
+		{Releaser: "TOP TEN", Count: 7},
+		{Releaser: "TOP 10", Count: 2},
+		// Prefix typo caught by 2-char suffix bucket
+		{Releaser: "RAZOR1911", Count: 40},
+		{Releaser: "ARZOR1911", Count: 1},
+		// 2-char typo on length >= 10
+		{Releaser: "FAIRLIGHTING", Count: 15},
+		{Releaser: "FARILIGHTNG", Count: 1},
+		// 2-char edit on shorter name (< 10) must NOT match
+		{Releaser: "SKIDROW", Count: 20},
+		{Releaser: "SKXDRYW", Count: 1},
+		// Ignored pair must NOT match
+		{Releaser: "INTERNATIONAL NETWORK OF CRACKERS", Count: 880},
+		{Releaser: "NEW YORK CRACKERS", Count: 42},
+	}
+
+	rep := fix.AnalyzeDuplicates(rows)
+	be.Equal(t, len(rep.Tier1), 5)
+	be.Equal(t, len(rep.Tier3), 2)
+
+	shadow := findCluster(t, rep.Tier1, "SHADOW BBS")
+	be.Equal(t, shadow.Kind, "BBS")
+	be.Equal(t, len(shadow.Entries), 4)
+
+	warez := findCluster(t, rep.Tier1, "WAREZ FTP")
+	be.Equal(t, warez.Kind, "FTP")
+	be.Equal(t, len(warez.Entries), 2)
+
+	zero := findCluster(t, rep.Tier1, "SECTOR ZERO")
+	be.Equal(t, zero.Entries[1].Name, "SECTOR 0")
+
+	five := findCluster(t, rep.Tier1, "CHANNEL V")
+	be.Equal(t, len(five.Entries), 3)
+
+	ten := findCluster(t, rep.Tier1, "TOP TEN")
+	be.Equal(t, ten.Entries[1].Name, "TOP 10")
+
+	rzr := findCluster(t, rep.Tier3, "RAZOR1911")
+	be.Equal(t, rzr.Entries[1].Name, "ARZOR1911")
+
+	flt := findCluster(t, rep.Tier3, "FAIRLIGHTING")
+	be.Equal(t, flt.Reason, "2-char typo")
+	be.Equal(t, flt.Entries[1].Name, "FARILIGHTNG")
 }

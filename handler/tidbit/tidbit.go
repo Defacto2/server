@@ -693,3 +693,16 @@ func Startup(ctx context.Context, sl *slog.Logger, db *sql.DB) {
 		}
 	}
 }
+
+// Has returns true if the given releaser URI appears in any tidbit group entry.
+func Has(uri URI) bool {
+	if uri == "" {
+		return false
+	}
+	for _, uris := range groups {
+		if slices.Contains(uris, uri) {
+			return true
+		}
+	}
+	return false
+}

@@ -25,9 +25,42 @@ export default function duplicatesFilter() {
     let activeTier = 'all';
     let activeKind = 'all';
 
+    let typo2Count = 0;
+    let singleCount = 0;
     for (const item of items) {
       item._text = item.textContent.toLowerCase();
+      item._single =
+        item.querySelector('.list-group-item .badge.text-bg-warning') !== null;
+      item._reason = (item.dataset.reason || '').toLowerCase();
+      if (item._reason.includes('2-char')) {
+        typo2Count += 1;
+      }
+      if (item._single) {
+        singleCount += 1;
+      }
     }
+
+    const typo2CountEl = document.getElementById('dup-count-typo2');
+    if (typo2CountEl) {
+      typo2CountEl.textContent = String(typo2Count);
+    }
+    const singleCountEl = document.getElementById('dup-count-single');
+    if (singleCountEl) {
+      singleCountEl.textContent = String(singleCount);
+    }
+
+    const matchesTier = (item) => {
+      if (activeTier === 'all') {
+        return true;
+      }
+      if (activeTier === 'typo2') {
+        return item._reason.includes('2-char');
+      }
+      if (activeTier === 'single') {
+        return item._single;
+      }
+      return item.dataset.tier === activeTier;
+    };
 
     const applyFilters = () => {
       const raw = input.value.trim();
@@ -36,8 +69,7 @@ export default function duplicatesFilter() {
       let visible = 0;
 
       for (const item of items) {
-        const tierMatch =
-          activeTier === 'all' || item.dataset.tier === activeTier;
+        const tierMatch = matchesTier(item);
         const kindMatch =
           activeKind === 'all' || item.dataset.kind === activeKind;
         const textMatch =
@@ -63,7 +95,7 @@ export default function duplicatesFilter() {
       if (emptyEl) {
         emptyEl.classList.toggle('d-none', visible > 0);
         if (emptyQueryEl) {
-          emptyQueryEl.textContent = raw || `${activeKind} / Tier ${activeTier}`;
+          emptyQueryEl.textContent = raw || `${activeKind} / ${activeTier}`;
         }
       }
     };
