@@ -27,7 +27,9 @@ export default submit;
 
 const formId = `uploader-advanced-form`,
   invalid = 'is-invalid',
-  none = 'd-none';
+  none = 'd-none',
+  linkedBorder = 'border-primary',
+  missingClasses = ['border-primary', 'border-2', 'bg-primary-subtle'];
 
 const form = getElmById(formId),
   alert = getElmById('uploader-advanced-alert'),
@@ -66,7 +68,30 @@ year.addEventListener('input', checkYear);
 month.addEventListener('input', checkMonth);
 day.addEventListener('input', checkDay);
 category.addEventListener('change', checkValue);
+category.addEventListener('change', highlightMissingSelect);
+category.addEventListener('focus', clearSelectTint);
+category.addEventListener('blur', highlightMissingSelect);
 os.addEventListener('change', checkValue);
+os.addEventListener('change', highlightMissingSelect);
+os.addEventListener('focus', clearSelectTint);
+os.addEventListener('blur', highlightMissingSelect);
+
+function clearSelectTint(event) {
+  event.currentTarget.classList.remove('bg-primary-subtle');
+}
+
+function highlightMissingSelect() {
+  const hasOS = os.value !== '';
+  const hasCategory = category.value !== '';
+  const oneSelected = hasOS !== hasCategory;
+
+  os.classList.toggle(linkedBorder, oneSelected && hasOS);
+  category.classList.toggle(linkedBorder, oneSelected && hasCategory);
+  for (const cls of missingClasses) {
+    os.classList.toggle(cls, oneSelected && !hasOS);
+    category.classList.toggle(cls, oneSelected && !hasCategory);
+  }
+}
 
 /**
  * After performing input validations this submits the form when the specified element is clicked.
@@ -191,6 +216,6 @@ function resetForm() {
   day.classList.remove(invalid);
   releaser1.classList.remove(invalid);
   fileInput.classList.remove(invalid);
-  os.classList.remove(invalid);
-  category.classList.remove(invalid);
+  os.classList.remove(invalid, linkedBorder, ...missingClasses);
+  category.classList.remove(invalid, linkedBorder, ...missingClasses);
 }

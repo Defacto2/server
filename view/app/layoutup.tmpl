@@ -7,8 +7,49 @@
   <button class="btn btn-sm {{if $editor}}btn-outline-warning{{else}}btn-outline-light{{end}} dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
     {{- if not $editor}}Uploader{{else}}Site editor{{end}}
   </button>
+  {{- if $editor}}
+  <div class="dropdown-menu dropdown-menu-lg-end p-2">
+    <div class="d-lg-flex gap-2">
+      <ul class="list-unstyled mb-0">
+        {{- template "layoutlock" . }}
+      </ul>
+      <div class="vr d-none d-lg-block my-1"></div>
+      <ul class="list-unstyled mb-0">
+        <li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#uploader-about">About</button></li>
+        <li><a class="dropdown-item" href="/titles">Naming guide</a></li>
+        <li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#uploader-shortcuts">Keyboard shortcuts</button></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><h6 class="dropdown-header">Submit a production</h6></li>
+        <li data-bs-toggle="tooltip" data-bs-title="control + alt + z">
+          <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#uploader-demozoo-modal">Demo<u>z</u>oo</button></li>
+        <li>
+          <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#uploader-pouet-modal">Pouët</button></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><h6 class="dropdown-header">Upload your files</h6></li>
+        <li data-bs-toggle="tooltip" data-bs-title="control + alt + c">
+          <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#uploader-intro-modal">
+          intro, <u>c</u>racktro, BBStro</button></li>
+        <li data-bs-toggle="tooltip" data-bs-title="control + alt + t">
+          <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#uploader-trainer-modal">
+          <u>t</u>rainer, installer</button></li>
+        <li data-bs-toggle="tooltip" data-bs-title="control + alt + n">
+          <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#uploader-text-modal">
+          <u>n</u>fo, text, ANSI</button></li>
+        <li data-bs-toggle="tooltip" data-bs-title="control + alt + p">
+          <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#uploader-image-modal">
+          image, <u>p</u>hoto</button></li>
+        <li data-bs-toggle="tooltip" data-bs-title="control + alt + m">
+          <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#uploader-magazine-modal">
+          <u>m</u>agazine</button></li>
+        <li><hr class="dropdown-divider"></li>
+        <li data-bs-toggle="tooltip" data-bs-title="control + alt + a">
+          <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#uploader-advanced-modal">
+          <u>a</u>dvanced uploader</button></li>
+      </ul>
+    </div>
+  </div>
+  {{- else}}
   <ul class="dropdown-menu dropdown-menu-lg-end">
-    {{- template "layoutlock" . }}
     <li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#uploader-about">About</button></li>
     <li><a class="dropdown-item" href="/titles">Naming guide</a></li>
     <li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#uploader-shortcuts">Keyboard shortcuts</button></li>
@@ -40,5 +81,6 @@
       <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#uploader-advanced-modal">
       <u>a</u>dvanced uploader</button></li>
   </ul>
+  {{- end}}
 </div>
 {{- end}}
