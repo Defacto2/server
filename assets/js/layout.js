@@ -15,6 +15,7 @@ import interviewFilter from "./layout-interview.mjs";
 import routesFilter from "./layout-routes.mjs";
 import duplicatesFilter from "./layout-duplicates.mjs";
 import animPreviewHover from "./layout-anim.mjs";
+import wallmation from "./layout-wallmation.mjs";
 
 (() => {
   "use strict";
@@ -31,6 +32,7 @@ import animPreviewHover from "./layout-anim.mjs";
   routesFilter();
   duplicatesFilter();
   animPreviewHover();
+  wallmation();
   rememberSearchMode();
 })();
 

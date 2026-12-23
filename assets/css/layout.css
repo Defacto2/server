@@ -1333,6 +1333,8 @@ pre#precontentCP437 {
   position: relative;
   aspect-ratio: 4 / 3;
   overflow: hidden;
+  content-visibility: auto;
+  contain-intrinsic-size: 320px 240px;
   background: #000;
   border: 1px solid #1f242d;
   border-radius: 3px;
@@ -1356,4 +1358,9 @@ pre#precontentCP437 {
   max-height: none !important;
   object-fit: contain;
   border-radius: 0;
+  transition: filter 150ms ease;
+}
+
+.wallmation-tile img.is-paused {
+  filter: blur(2px) brightness(0.75);
 }
