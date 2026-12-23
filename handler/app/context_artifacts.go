@@ -421,9 +421,45 @@ func fileWStats(ctx context.Context, sl *slog.Logger, db *sql.DB, data PageData,
 			data["statYearly"] = string(b)
 		}
 	}
+	if b, mErr := json.Marshal(buildPlatformShares(c)); mErr == nil {
+		data["statPlatforms"] = string(b)
+	}
 	data.SetHeader(title, title, descr, title, descr)
 
 	return data, nil
+}
+
+type platformShare struct {
+	Name  string `json:"name"`
+	Count int    `json:"count"`
+	Bytes int    `json:"bytes"`
+}
+
+func buildPlatformShares(c fileslice.Stats) []platformShare {
+	items := []platformShare{
+		{Name: "Text", Count: c.Text.Count, Bytes: c.Text.Bytes},
+		{Name: "MS-DOS", Count: c.MsDos.Count, Bytes: c.MsDos.Bytes},
+		{Name: "ANSI", Count: c.Ansi.Count, Bytes: c.Ansi.Bytes},
+		{Name: "Windows", Count: c.Windows.Count, Bytes: c.Windows.Bytes},
+		{Name: "Console", Count: c.Console.Count, Bytes: c.Console.Bytes},
+		{Name: "Linux", Count: c.Linux.Count, Bytes: c.Linux.Bytes},
+		{Name: "macOS", Count: c.Macos.Count, Bytes: c.Macos.Bytes},
+		{Name: "Java", Count: c.Java.Count, Bytes: c.Java.Bytes},
+		{Name: "Script", Count: c.Script.Count, Bytes: c.Script.Bytes},
+	}
+	var sumCount, sumBytes int
+	for _, it := range items {
+		sumCount += it.Count
+		sumBytes += it.Bytes
+	}
+	if remCount, remBytes := c.Record.Count-sumCount, c.Record.Bytes-sumBytes; remCount > 0 || remBytes > 0 {
+		items = append(items, platformShare{
+			Name:  "Other",
+			Count: max(0, remCount),
+			Bytes: max(0, remBytes),
+		})
+	}
+	return items
 }
 
 // stats is a helper function for Artifacts that returns the statistics for the files page.

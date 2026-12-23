@@ -21,7 +21,7 @@ import (
 const (
 	StatsTTL  = 10 * time.Minute // Stats time to live
 	YearlyMin = 1980             // YearlyMin is the first year included in the yearly release series.
-	YearlyMax = 2010             // YearlyMax is the last year included in the yearly release series.
+	YearlyMax = 2020             // YearlyMax is the last year included in the yearly release series.
 )
 
 // YearlyPoint holds aggregate release counts and bytes for a single calendar year.
@@ -86,7 +86,7 @@ const yearlyStatsSQL = `SELECT
 	COALESCE(SUM(filesize), 0)
 FROM files
 WHERE deletedat IS NULL
-  AND date_issued_year BETWEEN 1980 AND 2010
+  AND date_issued_year BETWEEN $1 AND $2
 GROUP BY date_issued_year, BTRIM(platform)
 ORDER BY date_issued_year ASC`
 
@@ -213,7 +213,7 @@ func (s *Stats) Get(ctx context.Context, sl *slog.Logger, exec boil.ContextExecu
 }
 
 func (s *Stats) getYearly(ctx context.Context, exec boil.ContextExecutor, pDOS, pWindows, pANSI, pText string) error {
-	rows, err := exec.QueryContext(ctx, yearlyStatsSQL)
+	rows, err := exec.QueryContext(ctx, yearlyStatsSQL, YearlyMin, YearlyMax)
 	if err != nil {
 		return fmt.Errorf("query: %w", err)
 	}

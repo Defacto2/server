@@ -40,7 +40,7 @@
     <div class="card mb-4" id="yearly-chart-card" data-yearly="{{ . }}">
         <div class="card-header bg-body-tertiary d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2">
             <div class="d-flex flex-wrap align-items-baseline gap-2">
-                <span class="small fw-semibold">Releases by year (1980&ndash;2010)</span>
+                <span class="small fw-semibold">Releases by year (1980&ndash;2020)</span>
                 <span class="small font-monospace text-body-secondary" id="yearly-chart-summary"></span>
             </div>
             <div class="btn-group btn-group-sm" role="group" aria-label="Yearly chart view">
@@ -56,12 +56,63 @@
                 <span class="d-inline-flex align-items-center gap-1"><span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background: #d97706;"></span>Windows</span>
             </div>
             <div class="position-relative" id="yearly-chart-wrap">
-                <svg id="yearly-chart-svg" viewBox="0 0 880 250" class="w-100 d-block" style="height: auto; overflow: visible;" role="img" aria-label="Line graph of scene releases per year from 1980 to 2010"></svg>
+                <svg id="yearly-chart-svg" viewBox="0 0 880 250" class="w-100 d-block" style="height: auto; overflow: visible;" role="img" aria-label="Line graph of scene releases per year from 1980 to 2020"></svg>
                 <div id="yearly-chart-tip" class="position-absolute bg-body border rounded shadow-sm px-2 py-1 small d-none pe-none" style="z-index: 5; min-width: 9.5rem;"></div>
             </div>
         </div>
     </div>
     {{- end }}
+
+    <div class="row row-cols-1 row-cols-lg-2 g-4 mb-4">
+        <div class="col">
+            <div class="card h-100" id="avg-size-chart-card">
+                <div class="card-header bg-body-tertiary d-flex flex-wrap align-items-baseline justify-content-between gap-2 px-3 py-2">
+                    <span class="small fw-semibold">Average file size by year</span>
+                    <span class="small font-monospace text-body-secondary" id="avg-size-summary"></span>
+                </div>
+                <div class="card-body px-3 py-3 position-relative">
+                    <svg id="avg-size-svg" viewBox="0 0 560 220" class="w-100 d-block" style="height: auto; overflow: visible;" role="img" aria-label="Line graph of average file size per year from 1980 to 2020"></svg>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100" id="decade-chart-card">
+                <div class="card-header bg-body-tertiary d-flex flex-wrap align-items-baseline justify-content-between gap-2 px-3 py-2">
+                    <span class="small fw-semibold">Releases by decade</span>
+                    <span class="small font-monospace text-body-secondary" id="decade-summary"></span>
+                </div>
+                <div class="card-body px-3 py-3">
+                    <svg id="decade-svg" viewBox="0 0 560 220" class="w-100 d-block" style="height: auto; overflow: visible;" role="img" aria-label="Bar chart of releases grouped by decade"></svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-lg-2 g-4 mb-4">
+        {{- with index . "statPlatforms" }}
+        <div class="col">
+            <div class="card h-100" id="platform-share-card" data-platforms="{{ . }}">
+                <div class="card-header bg-body-tertiary d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2">
+                    <span class="small fw-semibold">Platform breakdown</span>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Platform breakdown metric">
+                        <button type="button" class="btn btn-primary" data-plat-mode="count" aria-pressed="true">Files</button>
+                        <button type="button" class="btn btn-outline-secondary" data-plat-mode="bytes" aria-pressed="false">Size</button>
+                    </div>
+                </div>
+                <div class="card-body px-3 py-3" id="platform-share-body"></div>
+            </div>
+        </div>
+        {{- end }}
+        <div class="col">
+            <div class="card h-100" id="category-share-card">
+                <div class="card-header bg-body-tertiary d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2">
+                    <span class="small fw-semibold">Category share comparison</span>
+                    <span class="small text-body-secondary">Files vs. size (top 8)</span>
+                </div>
+                <div class="card-body px-3 py-3" id="category-share-body"></div>
+            </div>
+        </div>
+    </div>
 
     <div class="card">
         <div class="card-header bg-body-tertiary d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2">
@@ -452,6 +503,315 @@
   });
 
   render();
+})();
+
+(() => {
+  const yearlyCard = document.getElementById('yearly-chart-card');
+  const avgSvg = document.getElementById('avg-size-svg');
+  const avgSummary = document.getElementById('avg-size-summary');
+  const decadeSvg = document.getElementById('decade-svg');
+  const decadeSummary = document.getElementById('decade-summary');
+  if (!yearlyCard) return;
+
+  let data = [];
+  try {
+    data = JSON.parse(yearlyCard.dataset.yearly || '[]');
+  } catch {
+    return;
+  }
+  if (!Array.isArray(data) || data.length === 0) return;
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs = {}, text = '') => {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    if (text !== '') node.textContent = text;
+    return node;
+  };
+  const fmtBytes = (b) => {
+    if (b <= 0) return '0 B';
+    const units = ['B', 'kB', 'MB', 'GB', 'TB'];
+    const i = Math.min(units.length - 1, Math.floor(Math.log(b) / Math.log(1024)));
+    const val = b / Math.pow(1024, i);
+    return `${val >= 100 || i === 0 ? Math.round(val) : val.toFixed(1)} ${units[i]}`;
+  };
+  const niceMax = (val) => {
+    if (val <= 0) return 4;
+    const pow = Math.pow(10, Math.floor(Math.log10(val)));
+    const norm = val / pow;
+    const step = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+    return step * pow;
+  };
+
+  // Average file size by year
+  if (avgSvg) {
+    const W = 560, H = 220;
+    const pad = { top: 14, right: 14, bottom: 28, left: 56 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+    const avgPts = data.map((d) => ({
+      year: d.year,
+      avg: d.total > 0 ? d.bytes / d.total : 0,
+    }));
+    let peak = avgPts[0];
+    for (const p of avgPts) {
+      if (p.avg > peak.avg) peak = p;
+    }
+    const maxY = Math.max(1024, niceMax(peak.avg));
+    const xFor = (i) => pad.left + (i / Math.max(1, avgPts.length - 1)) * plotW;
+    const yFor = (v) => pad.top + plotH - (v / maxY) * plotH;
+
+    if (avgSummary && peak) {
+      avgSummary.textContent = `Peak: ${peak.year} (${fmtBytes(peak.avg)})`;
+    }
+
+    for (let t = 0; t <= 4; t++) {
+      const val = (maxY / 4) * t;
+      const y = yFor(val);
+      avgSvg.appendChild(el('line', {
+        x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+        stroke: 'var(--bs-border-color, #dee2e6)',
+        'stroke-dasharray': t === 0 ? '' : '3 3',
+        'stroke-width': 1,
+      }));
+      avgSvg.appendChild(el('text', {
+        x: pad.left - 8, y: y + 4,
+        'text-anchor': 'end',
+        fill: 'var(--bs-secondary-color, #6c757d)',
+        'font-size': 10,
+        'font-family': 'var(--bs-font-monospace, monospace)',
+      }, fmtBytes(val)));
+    }
+    for (let i = 0; i < avgPts.length; i++) {
+      const yr = avgPts[i].year;
+      if (yr % 10 !== 0 && i !== 0 && i !== avgPts.length - 1) continue;
+      avgSvg.appendChild(el('text', {
+        x: xFor(i), y: H - 8,
+        'text-anchor': 'middle',
+        fill: 'var(--bs-secondary-color, #6c757d)',
+        'font-size': 10,
+        'font-family': 'var(--bs-font-monospace, monospace)',
+      }, String(yr)));
+    }
+    const pts = avgPts.map((p, i) => `${xFor(i).toFixed(1)},${yFor(p.avg).toFixed(1)}`);
+    avgSvg.appendChild(el('path', {
+      d: `M ${pts.join(' L ')}`,
+      fill: 'none',
+      stroke: '#6f42c1',
+      'stroke-width': 2.2,
+      'stroke-linejoin': 'round',
+      'stroke-linecap': 'round',
+    }));
+  }
+
+  // Releases by decade
+  if (decadeSvg) {
+    const map = new Map();
+    for (const d of data) {
+      const dec = Math.floor(d.year / 10) * 10;
+      map.set(dec, (map.get(dec) || 0) + d.total);
+    }
+    const decades = Array.from(map.entries()).sort((a, b) => a[0] - b[0]);
+    if (decades.length > 0) {
+      const W = 560, H = 220;
+      const pad = { top: 20, right: 16, bottom: 28, left: 50 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      let maxVal = 0;
+      let peakDec = decades[0];
+      for (const item of decades) {
+        if (item[1] > maxVal) {
+          maxVal = item[1];
+          peakDec = item;
+        }
+      }
+      if (decadeSummary && peakDec) {
+        decadeSummary.textContent = `Peak: ${peakDec[0]}s (${peakDec[1].toLocaleString()})`;
+      }
+      const maxY = niceMax(maxVal);
+      const yFor = (v) => pad.top + plotH - (v / maxY) * plotH;
+      for (let t = 0; t <= 4; t++) {
+        const val = (maxY / 4) * t;
+        const y = yFor(val);
+        decadeSvg.appendChild(el('line', {
+          x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+          stroke: 'var(--bs-border-color, #dee2e6)',
+          'stroke-dasharray': t === 0 ? '' : '3 3',
+          'stroke-width': 1,
+        }));
+        const lbl = val >= 1000 ? `${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 1)}k` : String(Math.round(val));
+        decadeSvg.appendChild(el('text', {
+          x: pad.left - 8, y: y + 4,
+          'text-anchor': 'end',
+          fill: 'var(--bs-secondary-color, #6c757d)',
+          'font-size': 10,
+          'font-family': 'var(--bs-font-monospace, monospace)',
+        }, lbl));
+      }
+      const slot = plotW / decades.length;
+      const barW = Math.min(68, slot * 0.58);
+      decades.forEach(([dec, cnt], i) => {
+        const cx = pad.left + slot * i + slot / 2;
+        const y = yFor(cnt);
+        const h = Math.max(2, pad.top + plotH - y);
+        decadeSvg.appendChild(el('rect', {
+          x: cx - barW / 2, y, width: barW, height: h,
+          rx: 4, fill: '#0d6efd',
+        }));
+        decadeSvg.appendChild(el('text', {
+          x: cx, y: Math.max(12, y - 5),
+          'text-anchor': 'middle',
+          fill: 'var(--bs-body-color, #212529)',
+          'font-size': 10,
+          'font-family': 'var(--bs-font-monospace, monospace)',
+        }, cnt.toLocaleString()));
+        decadeSvg.appendChild(el('text', {
+          x: cx, y: H - 8,
+          'text-anchor': 'middle',
+          fill: 'var(--bs-secondary-color, #6c757d)',
+          'font-size': 11,
+          'font-family': 'var(--bs-font-monospace, monospace)',
+        }, `${dec}s`));
+      });
+    }
+  }
+})();
+
+(() => {
+  const card = document.getElementById('platform-share-card');
+  const body = document.getElementById('platform-share-body');
+  if (!card || !body) return;
+  let items = [];
+  try {
+    items = JSON.parse(card.dataset.platforms || '[]');
+  } catch {
+    return;
+  }
+  if (!Array.isArray(items) || items.length === 0) return;
+
+  const fmtBytes = (b) => {
+    if (b <= 0) return '0 B';
+    const units = ['B', 'kB', 'MB', 'GB', 'TB'];
+    const i = Math.min(units.length - 1, Math.floor(Math.log(b) / Math.log(1024)));
+    const val = b / Math.pow(1024, i);
+    return `${val >= 100 || i === 0 ? Math.round(val) : val.toFixed(1)} ${units[i]}`;
+  };
+  const colors = ['#0d6efd', '#198754', '#d97706', '#6f42c1', '#0dcaf0', '#dc3545', '#20c997', '#fd7e14', '#6c757d', '#adb5bd'];
+  const btns = Array.from(card.querySelectorAll('[data-plat-mode]'));
+
+  function render(mode) {
+    const sorted = [...items]
+      .filter((it) => (mode === 'bytes' ? it.bytes : it.count) > 0)
+      .sort((a, b) => (mode === 'bytes' ? b.bytes - a.bytes : b.count - a.count));
+    const total = sorted.reduce((acc, it) => acc + (mode === 'bytes' ? it.bytes : it.count), 0) || 1;
+    body.replaceChildren();
+    const list = document.createElement('div');
+    list.className = 'd-flex flex-column gap-2';
+    sorted.forEach((it, idx) => {
+      const val = mode === 'bytes' ? it.bytes : it.count;
+      const pct = (val / total) * 100;
+      const row = document.createElement('div');
+      const head = document.createElement('div');
+      head.className = 'd-flex justify-content-between small mb-1';
+      const name = document.createElement('span');
+      name.className = 'fw-medium';
+      name.textContent = it.name;
+      const stat = document.createElement('span');
+      stat.className = 'font-monospace text-body-secondary';
+      stat.textContent = `${mode === 'bytes' ? fmtBytes(val) : val.toLocaleString()} (${pct.toFixed(1)}%)`;
+      head.append(name, stat);
+      const track = document.createElement('div');
+      track.className = 'progress';
+      track.style.height = '8px';
+      const bar = document.createElement('div');
+      bar.className = 'progress-bar';
+      bar.style.width = `${Math.max(1, pct)}%`;
+      bar.style.backgroundColor = colors[idx % colors.length];
+      track.appendChild(bar);
+      row.append(head, track);
+      list.appendChild(row);
+    });
+    body.appendChild(list);
+  }
+
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      btns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('btn-primary', active);
+        b.classList.toggle('btn-outline-secondary', !active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      render(btn.dataset.platMode);
+    });
+  });
+
+  render('count');
+})();
+
+(() => {
+  const table = document.getElementById('category-stats-table');
+  const body = document.getElementById('category-share-body');
+  if (!table || !body) return;
+  const rows = Array.from(table.querySelectorAll('tbody tr')).map((tr) => ({
+    name: tr.dataset.name || '',
+    count: Number(tr.dataset.count) || 0,
+    bytes: Number(tr.dataset.bytes) || 0,
+  }));
+  if (rows.length === 0) return;
+
+  rows.sort((a, b) => b.count - a.count);
+  const top = rows.slice(0, 8);
+  const maxCount = Math.max(1, ...top.map((r) => r.count));
+  const maxBytes = Math.max(1, ...top.map((r) => r.bytes));
+
+  const fmtBytes = (b) => {
+    if (b <= 0) return '0 B';
+    const units = ['B', 'kB', 'MB', 'GB', 'TB'];
+    const i = Math.min(units.length - 1, Math.floor(Math.log(b) / Math.log(1024)));
+    const val = b / Math.pow(1024, i);
+    return `${val >= 100 || i === 0 ? Math.round(val) : val.toFixed(1)} ${units[i]}`;
+  };
+
+  const legend = document.createElement('div');
+  legend.className = 'd-flex align-items-center gap-3 small text-body-secondary mb-2';
+  legend.innerHTML = '<span class="d-inline-flex align-items-center gap-1"><span class="d-inline-block rounded-1" style="width:10px;height:10px;background:#0d6efd;"></span>Files</span><span class="d-inline-flex align-items-center gap-1"><span class="d-inline-block rounded-1" style="width:10px;height:10px;background:#6c757d;"></span>Size</span>';
+  body.appendChild(legend);
+
+  const list = document.createElement('div');
+  list.className = 'd-flex flex-column gap-2';
+  top.forEach((r) => {
+    const item = document.createElement('div');
+    const head = document.createElement('div');
+    head.className = 'd-flex justify-content-between small mb-1';
+    const name = document.createElement('span');
+    name.className = 'fw-medium text-truncate pe-2';
+    name.textContent = r.name;
+    const vals = document.createElement('span');
+    vals.className = 'font-monospace text-body-secondary text-nowrap';
+    vals.textContent = `${r.count.toLocaleString()} · ${fmtBytes(r.bytes)}`;
+    head.append(name, vals);
+
+    const b1Track = document.createElement('div');
+    b1Track.className = 'progress mb-1';
+    b1Track.style.height = '5px';
+    const b1 = document.createElement('div');
+    b1.className = 'progress-bar bg-primary';
+    b1.style.width = `${Math.max(1, (r.count / maxCount) * 100)}%`;
+    b1Track.appendChild(b1);
+
+    const b2Track = document.createElement('div');
+    b2Track.className = 'progress';
+    b2Track.style.height = '5px';
+    const b2 = document.createElement('div');
+    b2.className = 'progress-bar bg-secondary';
+    b2.style.width = `${Math.max(1, (r.bytes / maxBytes) * 100)}%`;
+    b2Track.appendChild(b2);
+
+    item.append(head, b1Track, b2Track);
+    list.appendChild(item);
+  });
+  body.appendChild(list);
 })();
 </script>
 {{- end }}

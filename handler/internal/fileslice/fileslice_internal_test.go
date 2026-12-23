@@ -82,7 +82,7 @@ func TestCounterOffline(t *testing.T) {
 	uris := tags.URIs()
 	okDB := sql.OpenDB(fnConnector{
 		queryFn: func(query string) (driver.Rows, error) {
-			if strings.Contains(query, "BETWEEN 1980 AND 2010") {
+			if strings.Contains(query, "BETWEEN $1 AND $2") {
 				return &emptyRows{
 					cols: []string{"date_issued_year", "platform", "count", "sum"},
 					data: [][]driver.Value{{int64(1995), uris[tags.DOS], int64(3), int64(300)}},

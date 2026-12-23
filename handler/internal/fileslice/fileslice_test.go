@@ -226,7 +226,7 @@ func newStubStatsDB(t *testing.T) *sql.DB {
 
 	db := sql.OpenDB(stubConnector{
 		queryFn: func(query string) (driver.Rows, error) {
-			if strings.Contains(query, "BETWEEN 1980 AND 2010") {
+			if strings.Contains(query, "BETWEEN $1 AND $2") {
 				return &stubRows{
 					cols: []string{"date_issued_year", "platform", "count", "sum"},
 					data: yearlyRows,
@@ -289,7 +289,8 @@ func TestStatsGet(t *testing.T) {
 	be.Equal(t, s.Yearly[1995-fileslice.YearlyMin], fileslice.YearlyPoint{
 		Year: 1995, Total: 23, Bytes: 2450, DOS: 10, Windows: 5, Text: 7,
 	})
-	be.Equal(t, s.Yearly[len(s.Yearly)-1], fileslice.YearlyPoint{Year: 2010, Total: 6, Bytes: 600, Windows: 6})
+	be.Equal(t, s.Yearly[2010-fileslice.YearlyMin], fileslice.YearlyPoint{Year: 2010, Total: 6, Bytes: 600, Windows: 6})
+	be.Equal(t, s.Yearly[len(s.Yearly)-1], fileslice.YearlyPoint{Year: 2020})
 
 	// Calling Get again on the same Stats replaces values instead of doubling them.
 	be.Err(t, s.Get(t.Context(), sl, newStubStatsDB(t)), nil)
@@ -306,7 +307,7 @@ func TestStatsGet(t *testing.T) {
 
 	yearlyErrDB := sql.OpenDB(stubConnector{
 		queryFn: func(query string) (driver.Rows, error) {
-			if strings.Contains(query, "BETWEEN 1980 AND 2010") {
+			if strings.Contains(query, "BETWEEN $1 AND $2") {
 				return nil, errBoom
 			}
 			return &stubRows{
