@@ -137,7 +137,7 @@
             </div>
           </div>
         </div>
-        <div class="row bg-light mt-3 align-items-center">
+        <div class="row bg-body-tertiary mt-3 align-items-center">
           <div class="col-xl-6 py-2">
             {{- /*  Classifications  */}}
             <div class="form-label d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -184,40 +184,28 @@
                   hx-patch="/editor/classifications"
                   hx-trigger="click delay:500ms"
                   hx-target="#artifact-editor-classification-help"
-                  hx-include="{{$hxClassification}}">NFO</button>
+                  hx-include="{{$hxClassification}}">nfo + readme</button>
+                <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-dox" type="button"
+                  data-preset-os="text" data-preset-tag="guide"
+                  hx-patch="/editor/classifications"
+                  hx-trigger="click delay:500ms"
+                  hx-target="#artifact-editor-classification-help"
+                  hx-include="{{$hxClassification}}">document + help</button>
                 <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-text-for-amiga" type="button"
                   data-preset-os="textamiga" data-preset-tag="releaseinformation"
                   hx-patch="/editor/classifications"
                   hx-trigger="click delay:500ms"
                   hx-target="#artifact-editor-classification-help"
-                  hx-include="{{$hxClassification}}">Amiga</button>
+                  hx-include="{{$hxClassification}}">amiga</button>
                 <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-magazine-for-text" type="button"
                   data-preset-os="text" data-preset-tag="magazine"
                   hx-patch="/editor/classifications"
                   hx-trigger="click delay:500ms"
                   hx-target="#artifact-editor-classification-help"
                   hx-include="{{$hxClassification}}">magazine</button>
-                <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-dox" type="button"
-                  data-preset-os="text" data-preset-tag="guide"
-                  hx-patch="/editor/classifications"
-                  hx-trigger="click delay:500ms"
-                  hx-target="#artifact-editor-classification-help"
-                  hx-include="{{$hxClassification}}">docs / help</button>
               </div>
               <div class="d-flex flex-wrap align-items-center gap-1">
-                <span class="badge text-bg-warning pe-none" style="min-width: 3.5rem;">dos</span>
-                <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-magazine-for-dos" type="button"
-                  data-preset-os="dos" data-preset-tag="magazine"
-                  hx-patch="/editor/classifications"
-                  hx-trigger="click delay:500ms"
-                  hx-target="#artifact-editor-classification-help"
-                  hx-include="{{$hxClassification}}">magazine</button>
-                <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-trainer-for-dos" type="button"
-                  data-preset-os="dos" data-preset-tag="gamehack"
-                  hx-patch="/editor/classifications"
-                  hx-trigger="click delay:500ms"
-                  hx-target="#artifact-editor-classification-help"
-                  hx-include="{{$hxClassification}}">trainer</button>
+                <span class="badge text-bg-warning pe-none" style="min-width: 3.5rem;">dos pc</span>
                 <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-intro-for-dos" type="button"
                   data-preset-os="dos" data-preset-tag="releaseadvert"
                   hx-patch="/editor/classifications"
@@ -230,21 +218,27 @@
                   hx-trigger="click delay:500ms"
                   hx-target="#artifact-editor-classification-help"
                   hx-include="{{$hxClassification}}">installer</button>
+                <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-trainer-for-dos" type="button"
+                  data-preset-os="dos" data-preset-tag="gamehack"
+                  hx-patch="/editor/classifications"
+                  hx-trigger="click delay:500ms"
+                  hx-target="#artifact-editor-classification-help"
+                  hx-include="{{$hxClassification}}">trainer</button>
                 <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-intro-for-bbs" type="button"
                   data-preset-os="dos" data-preset-tag="bbs"
                   hx-patch="/editor/classifications"
                   hx-trigger="click delay:500ms"
                   hx-target="#artifact-editor-classification-help"
-                  hx-include="{{$hxClassification}}">intro bbs</button>
-              </div>
-              <div class="d-flex flex-wrap align-items-center gap-1">
-                <span class="badge text-bg-info pe-none" style="min-width: 3.5rem;">win</span>
-                <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-trainer-for-win" type="button"
-                  data-preset-os="windows" data-preset-tag="gamehack"
+                  hx-include="{{$hxClassification}}">bbs intro</button>
+                <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-magazine-for-dos" type="button"
+                  data-preset-os="dos" data-preset-tag="magazine"
                   hx-patch="/editor/classifications"
                   hx-trigger="click delay:500ms"
                   hx-target="#artifact-editor-classification-help"
-                  hx-include="{{$hxClassification}}">trainer</button>
+                  hx-include="{{$hxClassification}}">magazine</button>
+              </div>
+              <div class="d-flex flex-wrap align-items-center gap-1">
+                <span class="badge text-bg-info pe-none" style="min-width: 3.5rem;">win pc</span>
                 <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-intro-for-win" type="button"
                   data-preset-os="windows" data-preset-tag="releaseadvert"
                   hx-patch="/editor/classifications"
@@ -257,6 +251,26 @@
                   hx-trigger="click delay:500ms"
                   hx-target="#artifact-editor-classification-help"
                   hx-include="{{$hxClassification}}">installer</button>
+                <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-trainer-for-win" type="button"
+                  data-preset-os="windows" data-preset-tag="gamehack"
+                  hx-patch="/editor/classifications"
+                  hx-trigger="click delay:500ms"
+                  hx-target="#artifact-editor-classification-help"
+                  hx-include="{{$hxClassification}}">trainer</button>
+                <span class="vr mx-1"></span>
+                <span class="badge text-bg-primary pe-none" style="min-width: 3.5rem;">console</span>
+                <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-text-for-console" type="button"
+                  data-preset-os="console" data-preset-tag="releaseinformation"
+                  hx-patch="/editor/classifications"
+                  hx-trigger="click delay:500ms"
+                  hx-target="#artifact-editor-classification-help"
+                  hx-include="{{$hxClassification}}">release</button>
+                <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-intro-for-console" type="button"
+                  data-preset-os="console" data-preset-tag="releaseadvert"
+                  hx-patch="/editor/classifications"
+                  hx-trigger="click delay:500ms"
+                  hx-target="#artifact-editor-classification-help"
+                  hx-include="{{$hxClassification}}">intro</button>
               </div>
               <div class="d-flex flex-wrap align-items-center gap-1">
                 <span class="badge text-bg-danger pe-none" style="min-width: 3.5rem;">ansi</span>
@@ -265,15 +279,27 @@
                   hx-patch="/editor/classifications"
                   hx-trigger="click delay:500ms"
                   hx-target="#artifact-editor-classification-help"
-                  hx-include="{{$hxClassification}}">NFO</button>
+                  hx-include="{{$hxClassification}}">nfo</button>
                 <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-ansi-for-bbs" type="button"
                   data-preset-os="ansi" data-preset-tag="bbs"
                   hx-patch="/editor/classifications"
                   hx-trigger="click delay:500ms"
                   hx-target="#artifact-editor-classification-help"
-                  hx-include="{{$hxClassification}}">bbs</button>
+                  hx-include="{{$hxClassification}}">bbs ad</button>
+                <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-ansi-for-logo" type="button"
+                  data-preset-os="ansi" data-preset-tag="logo"
+                  hx-patch="/editor/classifications"
+                  hx-trigger="click delay:500ms"
+                  hx-target="#artifact-editor-classification-help"
+                  hx-include="{{$hxClassification}}">logo</button>
                 <span class="vr mx-1"></span>
                 <span class="badge text-bg-dark pe-none" style="min-width: 3.5rem;">image</span>
+                <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-logo-for-image" type="button"
+                  data-preset-os="image" data-preset-tag="logo"
+                  hx-patch="/editor/classifications"
+                  hx-trigger="click delay:500ms"
+                  hx-target="#artifact-editor-classification-help"
+                  hx-include="{{$hxClassification}}">logo</button>
                 <button class="btn btn-sm btn-outline-secondary py-0 px-2" name="prereset-classifications" id="artifact-editor-proof-of-release" type="button"
                   data-preset-os="image" data-preset-tag="releaseproof"
                   hx-patch="/editor/classifications"
@@ -335,18 +361,18 @@
             <div class="form-text" id="artifact-editor-comment-help">Optional comments can offer notes of the history, origin, or sources.</div>
           </div>
         </div>
-        <div class="row bg-light my-3">
+        <div class="row bg-body-tertiary my-3">
           {{- /*  Releasers  */}}
           <div class="col-xl-6">
             <label for="artifact-editor-releaser-1" class="form-label col-form-label-lg">Releasers <small>maximum of 2</small></label>
             <small class="text-secondary">alt+shift 🢁🢃</small>
             <form id="artifact-editor-releasers-form" class="row row-cols-2 row-cols-lg-4 gy-1">
-              <div class="col-6 col-lg-4 d-grid d-block">
+              <div class="col-6 col-lg-4 d-grid">
                 <button class="btn btn-success" type="button" id="artifact-editor-releaser-update"
                     hx-patch="/editor/releasers"
                     hx-include="[name='artifact-editor-key']"
                     hx-trigger="click, submit-releasers"
-                    hx-vals='{"releaser1": "{{$rel1}}","releaser2": "{{$rel2}}"}'>Save</button>
+                    hx-vals='{"releaser1": "{{$rel1}}","releaser2": "{{$rel2}}"}'>Save releasers</button>
               </div>
               <div class="w-100 d-block d-lg-none"></div>
               <div class="col-12 col-lg-8">
@@ -399,14 +425,14 @@
             <label class="form-label col-form-label-lg">Date of release</label>
             <small class="text-secondary">alt+shift 🡸🢂</small>
             <div class="row row-cols-2 row-cols-lg-4 g-1">
-              <div class="col-6 col-lg-4 d-grid d-block">
+              <div class="col-6 col-lg-4 d-grid">
                 <button class="btn btn-success" type="button" id="artifact-editor-date-update"
                 hx-patch="/editor/date"
                 hx-include="[name='artifact-editor-key'],
                             [name='artifact-editor-year'],
-                            [name='artifact-editor-year-resetter'],
+                            [name='artifact-editor-year-store'],
                             [name='artifact-editor-month'],
-                            [name='artifact-editor-day']">Save</button>
+                            [name='artifact-editor-day']">Save date</button>
               </div>
 
               <div class="col-6 col-lg-8 d-flex flex-wrap justify-content-start justify-content-lg-between align-items-center gap-2">
@@ -510,12 +536,12 @@
               hx-trigger="keyup changed delay:{{$lDelay}}"
               hx-include="[name='artifact-editor-key']">
             <div id="artifact-editor-virustotal-help" class="form-text">
-              <span class="text-info-emphasis">Provide an link to a VirusTotal report to block the artifact download.</span><br>
+              <span class="text-info-emphasis">Provide a link to a VirusTotal report to block the artifact download.</span><br>
               The VirusTotal alert should usually be left empty.
             </div>
           </div>
         </div>
-        <div class="row bg-light">
+        <div class="row bg-body-tertiary">
           {{- /*  Creators  */}}
           <div class="form-label col-form-label-lg mb-0 pb-0">
             Creators
@@ -524,7 +550,7 @@
             <div class="col">
               <div class="form-floating">
               <input type="text" class="form-control" name="artifact-editor-credittext" id="artifact-editor-credit-text" autocomplete="off" maxlength="{{$oneK}}"
-                value="{{$writers}}" data-reset-credit-text="{{$writers}}" placeholder="example: Name" aria-details="artifact-editor-credit-help"
+                value="{{$writers}}" data-reset-credit-text="{{$writers}}" placeholder="example: Name" aria-describedby="artifact-editor-credit-help"
                 hx-patch="/editor/creator/text" 
                 hx-trigger="keyup changed delay:{{$lDelay}}"
                 hx-include="[name='artifact-editor-key']">
@@ -534,7 +560,7 @@
             <div class="col">
             <div class="form-floating">
               <input type="text" class="form-control" name="artifact-editor-creditill" id="artifact-editor-credit-ill" autocomplete="off" maxlength="{{$oneK}}"
-                value="{{$artists}}" data-reset-credit-ill="{{$artists}}" placeholder="example: Name" aria-details="artifact-editor-credit-help"
+                value="{{$artists}}" data-reset-credit-ill="{{$artists}}" placeholder="example: Name" aria-describedby="artifact-editor-credit-help"
                 hx-patch="/editor/creator/ill" 
                 hx-trigger="keyup changed delay:{{$lDelay}}"
                 hx-include="[name='artifact-editor-key']">
@@ -544,7 +570,7 @@
             <div class="col">
             <div class="form-floating">
               <input type="text" class="form-control" name="artifact-editor-creditprog" id="artifact-editor-credit-prog" autocomplete="off" maxlength="{{$hundred}}" 
-                value="{{$programmers}}" data-reset-credit-prog="{{$programmers}}" placeholder="example: Name" aria-details="artifact-editor-credit-help"
+                value="{{$programmers}}" data-reset-credit-prog="{{$programmers}}" placeholder="example: Name" aria-describedby="artifact-editor-credit-help"
                 hx-patch="/editor/creator/prog" 
                 hx-trigger="keyup changed delay:{{$lDelay}}"
                 hx-include="[name='artifact-editor-key']">
@@ -555,7 +581,7 @@
               <div class="input-group">
                 <div class="form-floating">
                   <input type="text" class="form-control" name="artifact-editor-creditaudio" id="artifact-editor-credit-audio" autocomplete="off" maxlength="{{$hundred}}"
-                    value="{{$musicians}}" data-reset-credit-audio="{{$musicians}}" placeholder="example: Name" aria-details="artifact-editor-credit-help"
+                    value="{{$musicians}}" data-reset-credit-audio="{{$musicians}}" placeholder="example: Name" aria-describedby="artifact-editor-credit-help"
                     hx-patch="/editor/creator/audio" 
                     hx-trigger="keyup changed delay:{{$lDelay}}"
                     hx-include="[name='artifact-editor-key']">
@@ -583,16 +609,7 @@
           value="{{$writers}};{{$artists}};{{$programmers}};{{$musicians}}" readonly>
         <hr class="d-block d-lg-none">
         {{- /*  Links  */}}
-        <form autocomplete="off" 
-            hx-patch="/editor/links"
-            hx-trigger="input from:#artifact-editor-youtube,
-                        input from:#artifact-editor-demozoo,
-                        input from:#artifact-editor-pouet,
-                        input from:#artifact-editor-16colors,
-                        input from:#artifact-editor-github,
-                        input from:#artifact-editor-relations,
-                        input from:#artifact-editor-websites"
-            hx-include="[name='artifact-editor-key']"
+        <form autocomplete="off"
             hx-target:inherited="#artifact-editor-link-examples">
         <div>
           <div class="form-label col-form-label-lg mb-0 pb-0">
@@ -658,7 +675,7 @@
               <input type="hidden" name="artifact-editor-youtubeundo" id="artifact-editor-youtube-undo" value="{{$youtube}}" readonly>
               <div class="input-group">
                 <div class="form-floating" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="YouTube watch ID, example: 62BuDfBIcMo">
-                  {{- /*  maxlength/minlength values means htmx will only ever trigger with 11 chars  */}}
+                  {{- /*  minlength="11" ensures htmx only triggers once there are at least 11 chars, while allowing pasted URLs  */}}
                   <input type="text" class="form-control" name="artifact-editor-youtube" id="artifact-editor-youtube" 
                     autocomplete="off" minlength="11" value="{{$youtube}}" placeholder="62BuDfBIcMo"
                     hx-patch="/editor/youtube"

@@ -4,10 +4,8 @@
 {{- define "artifacteditjsdos" }}
 {{- $msdos := eq (index . "platform") "dos"}}
 {{- $id := index . "modID"}}
-{{- $runProgram := index . "jsdos6Run"}}
 {{- $guessProgram := index . "jsdos6RunGuess"}}
 {{- $customRunProgram := index . "modEmulateRun"}}
-{{- $extract := index . "jsdos6Zip"}}
 {{- $cpu := index . "modEmulateCPU"}}
 {{- $machine := index . "modEmulateMachine"}}
 {{- $audio := index . "modEmulateAudio"}}
@@ -78,12 +76,12 @@
         {{/*  Program to run  */}}
         <div class="card mb-3">
           <div class="card-body">
-            <legend class="fs-5 mb-3 d-flex align-items-center gap-2">
+            <h3 class="fs-5 mb-3 d-flex align-items-center gap-2">
               <svg class="bi" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
                 <use xlink:href="/svg/bootstrap-icons.svg#terminal"/>
               </svg>
               Program to run
-            </legend>
+            </h3>
             <div class="row g-3 align-items-start">
               <div class="col-12 col-lg-5">
                 <label for="emulate-guess-program" class="form-label small text-secondary mb-1">Auto-detected program</label>
@@ -297,12 +295,12 @@
         {{- /*  Memory options  */}}
         <div class="card">
           <div class="card-body">
-            <legend class="fs-5 mb-2 d-flex align-items-center gap-2">
+            <h3 class="fs-5 mb-2 d-flex align-items-center gap-2">
               <svg class="bi" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
                 <use xlink:href="/svg/bootstrap-icons.svg#memory"/>
               </svg>
               Memory tweaks
-            </legend>
+            </h3>
             <p class="form-text mt-0 mb-3">
               All memory extensions above the 640 KB DOS limit are enabled by default. Disable individual types if older software misbehaves.
             </p>
@@ -359,7 +357,8 @@
     </div>
     {{/*  Switch to assets and reset buttons  */}}
     {{- template "artifactfooter" . }}
+    </div>
   </div>
-</div>    
+</div>
 {{- end}}
 {{- end}}
