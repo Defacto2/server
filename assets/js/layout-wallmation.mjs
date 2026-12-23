@@ -62,6 +62,11 @@ export default function wallmation() {
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reducedMotion) {
+    const notice = document.createElement('div');
+    notice.className = 'alert alert-info mx-3 mb-2 py-2 small';
+    notice.setAttribute('role', 'status');
+    notice.textContent = 'Animations are paused because your device has Reduce motion enabled.';
+    grid.closest('.wallmation-shell')?.before(notice);
     return;
   }
 
