@@ -31,6 +31,7 @@ import animPreviewHover from "./layout-anim.mjs";
   routesFilter();
   duplicatesFilter();
   animPreviewHover();
+  rememberSearchMode();
 })();
 
 /**
@@ -88,5 +89,29 @@ function fluidColumns() {
         document.getElementById(fbn).textContent = 'Fix columns'
       }
     });
+  }
+}
+
+/**
+ * Remembers the last used search mode and updates the navbar Search link.
+ * Falls back to the hardcoded /search/desc href when storage is unavailable or invalid.
+ */
+function rememberSearchMode() {
+  const allowed = new Set(["desc", "file", "releaser", "id"]);
+  let saved = null;
+  try {
+    const match = location.pathname.match(
+      /^\/search\/(desc|file|releaser|id)(?:\/|$)/,
+    );
+    if (match) {
+      localStorage.setItem("defacto2.searchMode", match[1]);
+    }
+    saved = localStorage.getItem("defacto2.searchMode");
+  } catch {
+    // Keep the hardcoded /search/desc fallback.
+  }
+  if (allowed.has(saved)) {
+    const link = document.getElementById("nav-search-link");
+    if (link) link.href = `/search/${saved}`;
   }
 }
