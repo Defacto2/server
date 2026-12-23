@@ -307,7 +307,7 @@ func AnalyzeDuplicates(rows []ReleaserCount) *DupReport {
 		seen[k] = struct{}{}
 	}
 
-	report.Tier1 = clusterByKey(items, seen, tier1, tier1Label, false, func(it parsedItem) string {
+	report.Tier1 = clusterByKey(items, seen, tier1, tier1Label, true, func(it parsedItem) string {
 		if len(it.fingerprint) < minFP {
 			return ""
 		}
@@ -383,7 +383,7 @@ func clusterByKey(
 	var groups []DupGroup
 	for _, k := range order {
 		group := buckets[k]
-		if len(group) < minGroup || (skipSeen && seen.allSeen(group)) {
+		if len(group) < minGroup || (skipSeen && seen.allSeen(group)) || allHaveTidbit(group) {
 			continue
 		}
 		sortEntries(group)
@@ -523,6 +523,24 @@ func bothHaveTidbit(a, b string) bool {
 		return false
 	}
 	return tidbit.Has(tidbit.URI(a)) && tidbit.Has(tidbit.URI(b))
+}
+
+func allHaveTidbit(entries []DupEntry) bool {
+	const minEntries = 2
+	if len(entries) < minEntries {
+		return false
+	}
+	seen := make(map[string]struct{}, len(entries))
+	for _, e := range entries {
+		if e.URI == "" || !tidbit.Has(tidbit.URI(e.URI)) {
+			return false
+		}
+		if _, dup := seen[e.URI]; dup {
+			return false
+		}
+		seen[e.URI] = struct{}{}
+	}
+	return true
 }
 
 func pairKey(a, b string) string {
