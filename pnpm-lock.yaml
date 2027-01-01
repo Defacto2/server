@@ -22,7 +22,7 @@ importers:
         version: 17.14.0
       hihtml:
         specifier: github:j9t/hihtml
-        version: https://codeload.github.com/j9t/hihtml/tar.gz/513e8db153f6e76fed06d13ab65567c4366c3f2e
+        version: https://codeload.github.com/j9t/hihtml/tar.gz/e8d2f8a3b8f926652879ec40ac1ff0bd2915ebc0
       markdown-spellcheck:
         specifier: 1.3.1
         version: 1.3.1(sinon@1.17.7)
@@ -127,8 +127,8 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@html-validate/stylish@6.0.0':
-    resolution: {integrity: sha512-d1/lI3qIXhGVJF3+MmKEBn1dRX6U4Z+BDaOdDI3E6SXcO+OQ7hC/3mSo6BIjwQlcuV6NdDOKm6QCrzIQL1EezQ==}
+  '@html-validate/stylish@6.2.0':
+    resolution: {integrity: sha512-KBuDUKbUGGQ2BE5Ld2dYB5vrs7OHga5mm5igrafdK8qySPWV0fhsV8uKfsBb6TYSMtzPrM8/7+EaZ6i15R78bQ==}
     engines: {node: ^22.16.0 || >= 24.0.0}
 
   '@humanfs/core@0.19.2':
@@ -361,6 +361,11 @@ packages:
 
   acorn@8.19.0:
     resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
+    engines: {node: '>=0.4.0'}
+    hasBin: true
+
+  acorn@8.19.2:
+    resolution: {integrity: sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==}
     engines: {node: '>=0.4.0'}
     hasBin: true
 
@@ -970,8 +975,8 @@ packages:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
-  hihtml@https://codeload.github.com/j9t/hihtml/tar.gz/513e8db153f6e76fed06d13ab65567c4366c3f2e:
-    resolution: {gitHosted: true, integrity: sha512-TwmrUBFvC9PEJycSlhbMH/f9s6BIsYmR8d4wna7OaZ13oJZYxrG7CNayPxDAVIE+fROs9S8v5j/Y3foVegNLDw==, tarball: https://codeload.github.com/j9t/hihtml/tar.gz/513e8db153f6e76fed06d13ab65567c4366c3f2e}
+  hihtml@https://codeload.github.com/j9t/hihtml/tar.gz/e8d2f8a3b8f926652879ec40ac1ff0bd2915ebc0:
+    resolution: {gitHosted: true, integrity: sha512-oQ7JhPpGHYAsTkFRHDRO0Icl3S5zXeQV+Yf2L5VWgoAKVKjhI3j12+3uD8aUBLwD2ZtCKMa7A9TIEjnSg+NJpw==, tarball: https://codeload.github.com/j9t/hihtml/tar.gz/e8d2f8a3b8f926652879ec40ac1ff0bd2915ebc0}
     version: 1.8.3
     hasBin: true
 
@@ -985,8 +990,8 @@ packages:
     resolution: {integrity: sha512-A91dYTeIB6NoXG+PxTQpCCDDnfHsW9kc06Lvpu1TEe9gnd6ZFeiBoRO9JvzEv6xK7EX97/dUE8g/vBMTqTS3CA==}
     engines: {node: '>=14'}
 
-  html-minifier@5.4.1:
-    resolution: {integrity: sha512-lRM8xRRFpNWoE0tnv/LchwQWOcz68j/6cl+BctcAA7BehbfokIx/BEng2KhVhu67I89h7dYC30xneddc7juGzw==}
+  html-minifier@5.7.0:
+    resolution: {integrity: sha512-P13dXJIfvaFSPgLeGUXgftR6HMGkMObnLrgE8tNA1LcZ9wwylP+2QlN6yypnNJoud7iVvb112wGjaBLyuSReBw==}
     engines: {node: '>=22.13'}
     hasBin: true
     peerDependencies:
@@ -995,8 +1000,8 @@ packages:
       '@swc/core':
         optional: true
 
-  html-validate@11.21.1:
-    resolution: {integrity: sha512-wop9wWStH8hgsDVv7zTZPF3i2qAVLe1eVGrSVE72A8QURM6En1JytTtSMTj7H0URi2aeSCuXdA/+p+0DbwMrMQ==}
+  html-validate@11.30.0:
+    resolution: {integrity: sha512-tlzzEV32nrWk5r6jPgVLKi2+1U+PRzxicQi8SDf3JvIh5I5kZ7UgxlV3oCvTLhj7QcMPyp1pBfTfdOkAkbcopQ==}
     engines: {node: ^22.22.0 || >= 24.8.0}
     hasBin: true
     peerDependencies:
@@ -1226,10 +1231,6 @@ packages:
 
   kleur@3.0.3:
     resolution: {integrity: sha512-eTIzlVOSUR+JxdDFepEYcBMtZ9Qqdef+rnzWdRZuMbOywu5tO2w2N7rqjoANZ5k9vywhL6Br1VRjUIgTQx4E8w==}
-    engines: {node: '>=6'}
-
-  kleur@4.1.5:
-    resolution: {integrity: sha512-o+NO+8WrRiQEE4/7nwRJhN1HWpVmJm511pBHUxPLtp0BUISzlBplORYSmTclCnJvQq2tKu/sgl3xVpkc7ZWuQQ==}
     engines: {node: '>=6'}
 
   leven@3.1.0:
@@ -2010,7 +2011,7 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@html-validate/stylish@6.0.0': {}
+  '@html-validate/stylish@6.2.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -2390,6 +2391,8 @@ snapshots:
       acorn: 8.19.0
 
   acorn@8.19.0: {}
+
+  acorn@8.19.2: {}
 
   ajv-draft-04@1.0.0(ajv@8.20.0):
     optionalDependencies:
@@ -3097,12 +3100,12 @@ snapshots:
     dependencies:
       function-bind: 1.1.2
 
-  hihtml@https://codeload.github.com/j9t/hihtml/tar.gz/513e8db153f6e76fed06d13ab65567c4366c3f2e:
+  hihtml@https://codeload.github.com/j9t/hihtml/tar.gz/e8d2f8a3b8f926652879ec40ac1ff0bd2915ebc0:
     dependencies:
       commander: 15.1.0
       entities: 9.0.0
-      html-minifier: 5.4.1
-      html-validate: 11.21.1
+      html-minifier: 5.7.0
+      html-validate: 11.30.0
       obsohtml: 2.1.1
     transitivePeerDependencies:
       - '@jest/globals'
@@ -3118,21 +3121,20 @@ snapshots:
 
   hpagent@1.2.0: {}
 
-  html-minifier@5.4.1:
+  html-minifier@5.7.0:
     dependencies:
-      acorn: 8.19.0
+      acorn: 8.19.2
       commander: 15.1.0
       entities: 9.0.0
       lightningcss: 1.33.0
       svgo: 4.1.0
       terser: 5.51.4
 
-  html-validate@11.21.1:
+  html-validate@11.30.0:
     dependencies:
-      '@html-validate/stylish': 6.0.0
+      '@html-validate/stylish': 6.2.0
       '@sidvind/better-ajv-errors': 7.0.0(ajv@8.20.0)
       ajv: 8.20.0
-      kleur: 4.1.5
       prompts: 2.4.2
       semver: 7.8.5
 
@@ -3351,8 +3353,6 @@ snapshots:
       '@keyv/serialize': 1.1.1
 
   kleur@3.0.3: {}
-
-  kleur@4.1.5: {}
 
   leven@3.1.0: {}
 
@@ -3912,7 +3912,7 @@ snapshots:
   terser@5.51.4:
     dependencies:
       '@jridgewell/source-map': 0.3.11
-      acorn: 8.19.0
+      acorn: 8.19.2
       commander: 2.20.3
       source-map-support: 0.5.21
 
