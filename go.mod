@@ -48,7 +48,7 @@ require (
 	github.com/aarondl/sqlboiler/v4 v4.19.7
 	github.com/aarondl/strmangle v0.0.9
 	github.com/bengarrett/ansibump v1.2.0
-	github.com/bengarrett/ansimate v1.2.1
+	github.com/bengarrett/ansimate v1.3.2
 	github.com/bengarrett/bbs v1.1.1
 	github.com/bengarrett/binbump v1.0.7
 	github.com/bengarrett/sauce v1.2.13
@@ -60,7 +60,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/sessions v1.4.0
 	github.com/h2non/filetype v1.1.3
-	github.com/jackc/pgx/v5 v5.13.0
+	github.com/jackc/pgx/v5 v5.14.1
 	github.com/labstack/echo-contrib/v5 v5.0.1
 	github.com/labstack/echo/v5 v5.5.0
 	github.com/lmittmann/tint v1.2.1
@@ -76,18 +76,18 @@ require (
 	golang.org/x/image v0.49.0
 	golang.org/x/sync v0.25.0
 	golang.org/x/text v0.45.0
-	google.golang.org/api v0.318.0
+	google.golang.org/api v0.319.0
 )
 
 require (
-	cloud.google.com/go/auth v0.24.6 // indirect
+	cloud.google.com/go/auth v0.24.7 // indirect
 	cloud.google.com/go/auth/oauth2adapt v0.3.1 // indirect
 	cloud.google.com/go/compute/metadata v0.10.0 // indirect
 	dario.cat/mergo v1.0.2 // indirect
 	github.com/RoaringBitmap/roaring v1.9.4 // indirect
 	github.com/aarondl/inflect v0.0.2 // indirect
 	github.com/aarondl/randomize v0.0.2 // indirect
-	github.com/air-verse/air v1.67.5 // indirect
+	github.com/air-verse/air v1.68.0 // indirect
 	github.com/andybalholm/brotli v1.3.0 // indirect
 	github.com/aymerick/douceur v0.2.0 // indirect
 	github.com/bits-and-blooms/bitset v1.30.0 // indirect
